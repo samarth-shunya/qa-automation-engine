@@ -8,7 +8,6 @@ has none — so existing (Shunya) behaviour is preserved.
 from __future__ import annotations
 
 import pytest
-
 from worker_dynamic import calibrator
 
 

@@ -152,12 +152,13 @@ def test_maestro_back_step():
 
 
 def test_maestro_wait_step():
-    # WAIT is skipped in Maestro YAML — handled by time.sleep() in the self-heal fallback.
-    # A flow containing only WAIT steps falls back to the launchApp default (never empty).
+    # A WAIT >= 500ms becomes a waitForAnimationToEnd; shorter waits are skipped
+    # (handled by time.sleep() in the self-heal fallback). reset_state prepends
+    # stopApp + launchApp.
     steps = [{"action": StepAction.WAIT, "target": "", "value": "2000"}]
     flow = maestro_runner.generate_flow("com.example.app", steps)
     cmds = _parse(flow)
-    assert not any("delay" in c or "waitForAnimationToEnd" in c for c in cmds)
+    assert any("waitForAnimationToEnd" in c for c in cmds)
     assert any("launchApp" in c for c in cmds)
 
 
@@ -178,8 +179,11 @@ def test_maestro_multi_step_ordering():
     ]
     flow = maestro_runner.generate_flow("com.example.app", steps)
     cmds = _parse(flow)
-    assert len(cmds) == 4
-    assert "launchApp" in cmds[0]
-    assert "tapOn" in cmds[1]
-    assert "inputText" in cmds[2]
-    assert "tapOn" in cmds[3]
+    # reset_state=True prepends stopApp + launchApp; the explicit LAUNCH step is
+    # skipped (already covered by the prepended launchApp).
+    assert len(cmds) == 5
+    assert "stopApp" in cmds[0]
+    assert "launchApp" in cmds[1]
+    assert "tapOn" in cmds[2]
+    assert "inputText" in cmds[3]
+    assert "tapOn" in cmds[4]

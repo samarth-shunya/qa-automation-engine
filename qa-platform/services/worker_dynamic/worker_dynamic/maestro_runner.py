@@ -17,8 +17,8 @@ import shutil
 import signal
 import subprocess
 import tempfile
-import defusedxml.ElementTree as ET
 
+import defusedxml.ElementTree as ET
 import yaml
 from qa_shared.enums import StepAction
 

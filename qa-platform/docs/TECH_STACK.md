@@ -72,12 +72,12 @@ Every library, service, and tool used in this project — what it is and exactly
 | **apktool** | (in Docker image) | Decompiles the APK to smali + resources. Enables string-level mining (endpoints, crypto patterns, tracker SDKs). 2min timeout, 512MB cap, degrades gracefully. |
 | **jadx** | (in Docker image) | Java decompiler. Produces more readable source than smali. OOM-safe with selective decompile. |
 
-### AI Test Gen Worker (`services/worker_aigen`)
+### Test-case Parser Worker (`services/worker_parser`)
 
 | Library | Version | Why |
 |---|---|---|
 | **celery** | ≥ 5.4 | Task runner. |
-| **qa-ai** | workspace | Gemini structured output client + heuristic fallback. |
+| **openpyxl** | ≥ 3.1 | Reads uploaded .xlsx test suites. |
 
 ### Report Worker (`services/worker_report`)
 
@@ -144,7 +144,7 @@ Every library, service, and tool used in this project — what it is and exactly
 ## Key Architectural Decisions
 
 **Why Celery + Redis over something simpler (e.g. FastAPI background tasks)?**
-Background tasks die when the server restarts; Celery tasks are durable, retryable, and routable to specific worker queues (`q.static`, `q.aigen`, `q.report`, `q.dynamic`). The queue separation is what lets us scale each stage independently and cap `q.dynamic` concurrency to device count.
+Background tasks die when the server restarts; Celery tasks are durable, retryable, and routable to specific worker queues (`q.static`, `q.parse`, `q.report`, `q.dynamic`). The queue separation is what lets us scale each stage independently and cap `q.dynamic` concurrency to device count.
 
 **Why MinIO locally and GCS in production?**
 MinIO speaks the S3 API exactly. The boto3 abstraction in `storage.py` works against both with a single endpoint env var swap. In production, GCS has native CORS support — the upload-proxy workaround in `apps/web` is not needed there.

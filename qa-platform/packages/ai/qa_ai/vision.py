@@ -11,7 +11,6 @@ import json
 import logging
 
 from pydantic import BaseModel
-
 from qa_core.settings import get_settings
 
 logger = logging.getLogger(__name__)

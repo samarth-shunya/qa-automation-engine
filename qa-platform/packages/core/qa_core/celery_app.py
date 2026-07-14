@@ -13,21 +13,18 @@ from qa_core.settings import get_settings
 # Canonical task names. Workers register implementations under these names;
 # the gateway and upstream workers enqueue by name so there is no import coupling.
 TASK_STATIC = "qa.static.run_static_analysis"
-TASK_AIGEN = "qa.aigen.generate_test_plan"
 TASK_PARSE = "qa.parse.parse_test_cases"
 TASK_DYNAMIC = "qa.dynamic.run_dynamic_execution"
 TASK_REPORT = "qa.report.build_report"
 TASK_CALIBRATE = "qa.dynamic.run_calibration"
 
 QUEUE_STATIC = "q.static"
-QUEUE_AIGEN = "q.aigen"
 QUEUE_PARSE = "q.parse"
 QUEUE_DYNAMIC = "q.dynamic"
 QUEUE_REPORT = "q.report"
 
 _TASK_QUEUE = {
     TASK_STATIC: QUEUE_STATIC,
-    TASK_AIGEN: QUEUE_AIGEN,
     TASK_PARSE: QUEUE_PARSE,
     TASK_DYNAMIC: QUEUE_DYNAMIC,
     TASK_REPORT: QUEUE_REPORT,

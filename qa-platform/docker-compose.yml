@@ -80,15 +80,6 @@ services:
     depends_on:
       gateway: { condition: service_started }
 
-  worker_aigen:
-    build: { context: ., dockerfile: infra/docker/Dockerfile.python }
-    command: ["celery", "-A", "worker_aigen.celery_entry", "worker", "-Q", "q.aigen", "-c", "1", "-n", "aigen@%h"]
-    environment: *svc_env
-    init: true
-    depends_on:
-      gateway: { condition: service_started }
-    profiles: ["legacy"]
-
   worker_report:
     build: { context: ., dockerfile: infra/docker/Dockerfile.python }
     command: ["celery", "-A", "worker_report.celery_entry", "worker", "-Q", "q.report", "-c", "1", "-n", "report@%h"]

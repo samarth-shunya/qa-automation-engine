@@ -1,4 +1,4 @@
-# Base image for gateway, worker_aigen, worker_report.
+# Base image for the gateway and the Python workers (parser, report).
 # uv-managed workspace install. weasyprint needs a few system libs.
 FROM python:3.11-slim
 

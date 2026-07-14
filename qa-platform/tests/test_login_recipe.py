@@ -7,7 +7,6 @@ Device I/O is stubbed. A mutable `state["present"]` set models what's on screen;
 from __future__ import annotations
 
 import pytest
-
 from worker_dynamic import login
 
 

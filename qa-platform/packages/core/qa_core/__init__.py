@@ -1,7 +1,6 @@
 """Cross-cutting infrastructure shared by gateway and workers."""
 
 from qa_core.celery_app import (
-    TASK_AIGEN,
     TASK_DYNAMIC,
     TASK_REPORT,
     TASK_STATIC,
@@ -16,7 +15,6 @@ __all__ = [
     "celery_app",
     "make_celery",
     "TASK_STATIC",
-    "TASK_AIGEN",
     "TASK_DYNAMIC",
     "TASK_REPORT",
 ]

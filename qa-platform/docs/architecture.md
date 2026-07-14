@@ -96,8 +96,7 @@ qa-platform/
 ├── services/
 │   ├── worker_static/           # apktool/jadx/aapt2/MobSF wrappers
 │   │   └── pipeline/ (badging.py, decode.py, manifest.py, endpoints.py)
-│   ├── worker_aigen/            # LLM test planning (LangGraph)
-│   │   └── graph/ (nodes.py, prompts/, schemas.py)
+│   ├── worker_parser/          # parse uploaded test files → test cases
 │   ├── worker_dynamic/          # device-bound execution
 │   │   ├── device/ (lease.py, emulator.py, adb.py)
 │   │   ├── drivers/ (appium_driver.py, maestro_runner.py)
@@ -247,7 +246,7 @@ async def stream(ws: WebSocket, run_id: UUID):
 Celery queues (Redis broker, separate concurrency per queue):
 
   q.static    →  CPU-bound, concurrency=N_cores, autoscale on queue depth
-  q.aigen     →  IO-bound (LLM), high concurrency, rate-limited by token budgeter
+  q.parse     →  parse uploaded test files into structured test cases
   q.dynamic   →  concurrency = number of available devices (HARD CAP), 1 task = 1 device
   q.report    →  light, low concurrency
 

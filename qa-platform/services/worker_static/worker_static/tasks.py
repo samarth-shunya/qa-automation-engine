@@ -6,7 +6,7 @@ import logging
 import os
 import tempfile
 
-from qa_core.celery_app import TASK_AIGEN, TASK_DYNAMIC, TASK_STATIC, celery_app, enqueue
+from qa_core.celery_app import TASK_DYNAMIC, TASK_REPORT, TASK_STATIC, celery_app, enqueue
 from qa_core.pubsub import try_claim_dynamic_enqueue
 from qa_core.storage import download_to
 from qa_db import AppUpload, Endpoint, Run, StaticFinding, session_scope
@@ -104,7 +104,10 @@ def run_static_analysis(self, run_id: str) -> None:
             )
 
     if not new_flow:
-        enqueue(TASK_AIGEN, run_id=run_id)
+        # Legacy AI test-generation (worker_aigen) has been removed. A run created
+        # without an uploaded test file now gets a static-only report; upload test
+        # cases to run dynamic execution on the device.
+        enqueue(TASK_REPORT, run_id=run_id)
     elif os.environ.get("QA_AUTORUN_DYNAMIC", "0") != "1":
         # Default: pause at "Tests Ready" for user test selection on the run page.
         logger.info("static: run_id=%s ready — awaiting user test selection", run_id)

@@ -12,7 +12,6 @@ members = [
     "packages/ai",
     "apps/gateway",
     "services/worker_static",
-    "services/worker_aigen",
     "services/worker_dynamic",
     "services/worker_parser",
     "services/worker_report",
@@ -36,6 +35,9 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# One-off data-generation utilities (suite generators) keep a deliberately terse,
+# non-idiomatic style; they aren't application code, so exclude them from linting.
+extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ASYNC"]

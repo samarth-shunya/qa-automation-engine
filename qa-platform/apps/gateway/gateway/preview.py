@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 import re
 
 # header text (lowercased/stripped) → canonical field. Mirror of csv_parser._ALIASES.

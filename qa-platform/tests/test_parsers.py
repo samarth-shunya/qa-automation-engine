@@ -6,9 +6,7 @@ import json
 
 import pytest
 import yaml
-
 from worker_parser.parsers import extract_credentials, extract_login_recipe, parse_file
-
 
 # ─── Gherkin ─────────────────────────────────────────────────────────────────
 
@@ -230,6 +228,7 @@ def test_csv_login_state_column():
 
 def _make_xlsx(sheets: dict) -> bytes:
     import io as _io
+
     import openpyxl
     wb = openpyxl.Workbook()
     wb.remove(wb.active)

@@ -1,4 +1,4 @@
-"""TestCase / TestPlan — the structured output of worker_aigen (MASTERPLAN §10).
+"""TestCase / TestPlan — a structured test case parsed from an uploaded test file.
 
 The LLM is forced to emit JSON conforming to these models (function-calling /
 structured output). Bad JSON is rejected and regenerated with a stricter prompt.

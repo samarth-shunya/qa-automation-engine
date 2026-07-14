@@ -48,12 +48,6 @@ services:
       <<: *prod_env
     restart: always
 
-  # ── AI generation worker ─────────────────────────────────────────────────
-  worker_aigen:
-    environment:
-      <<: *prod_env
-    restart: always
-
   # ── Report worker ─────────────────────────────────────────────────────────
   worker_report:
     environment:

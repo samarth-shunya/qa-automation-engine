@@ -8,7 +8,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
-from sqlalchemy import text
 from qa_core.celery_app import TASK_DYNAMIC, TASK_PARSE, TASK_STATIC, enqueue
 from qa_core.pubsub import _sync_client, get_latest_frame
 from qa_core.storage import presign_get
@@ -36,6 +35,7 @@ from qa_shared import (
     TestCaseView,
 )
 from qa_shared.api import RunSummary
+from sqlalchemy import text
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
