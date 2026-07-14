@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: qa
+          POSTGRES_PASSWORD: qa
+          POSTGRES_DB: qa
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qa" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+      minio:
+        image: bitnami/minio:latest
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+        ports: ["9000:9000"]
+    env:
+      DATABASE_URL: postgresql+psycopg://qa:qa@localhost:5432/qa
+      S3_ENDPOINT_URL: http://localhost:9000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+      - name: Sync workspace
+        run: uv sync --all-packages
+      - name: Lint
+        run: uv run ruff check .
+      - name: Type check
+        run: uv run mypy packages apps services
+      - name: Migrate
+        run: uv run alembic -c packages/db/alembic.ini upgrade head
+      - name: Unit + integration tests
+        run: uv run pytest -q

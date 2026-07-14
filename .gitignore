@@ -1,0 +1,54 @@
+# --- Secrets / env (NEVER commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Node / Next.js (web) ---
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-error.log*
+
+# --- Build / dist ---
+dist/
+build/
+*.tsbuildinfo
+
+# --- Android / binaries ---
+*.apk
+*.aab
+*.keystore
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# --- Local artifacts / scratch ---
+*.log
+scratchpad/
+tmp/
+HANDOVER.html
+
+# Handover docs kept OUT of git (contain live infra details)
+qa-platform/docs/HANDOVER.*
+qa-platform/docs/md2docx.py
+qa-platform/docs/md2html.py

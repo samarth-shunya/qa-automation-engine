@@ -1,0 +1,86 @@
+# Production overrides for GCP single-VM deployment (MASTERPLAN §4).
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile dynamic up -d
+#
+# Differences from the local compose:
+#   - No Postgres/Redis/MinIO services — those live externally (Cloud SQL, GCS).
+#   - S3_* vars point at GCS via the S3-compatible XML API (HMAC key).
+#   - GEMINI_API_KEY sourced from the environment (Secret Manager injects it).
+#   - worker_dynamic runs without ADB_HOST (emulator lives inside the container via KVM).
+#   - All containers run with restart: always.
+#   - nginx terminates TLS (configured separately; this file is docker compose only).
+
+x-prod-env: &prod_env
+  DATABASE_URL: ${DATABASE_URL}          # Cloud SQL: postgresql+psycopg://user:pass@/db?host=/cloudsql/project:region:instance
+  REDIS_URL: ${REDIS_URL}               # Redis on same VM: redis://localhost:6379/0
+  S3_ENDPOINT_URL: https://storage.googleapis.com
+  S3_PUBLIC_URL: https://storage.googleapis.com
+  S3_BUCKET: ${GCS_BUCKET}
+  S3_ACCESS_KEY: ${GCS_HMAC_ACCESS_KEY}
+  S3_SECRET_KEY: ${GCS_HMAC_SECRET_KEY}
+  MOBSF_URL: http://mobsf:8000
+  GEMINI_API_KEY: ${GEMINI_API_KEY}
+
+services:
+  # ── MobSF (same as local) ──────────────────────────────────────────────────
+  mobsf:
+    restart: always
+
+  # ── Schema migration (run once on deploy) ─────────────────────────────────
+  migrate:
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    # No depends_on override needed — postgres healthcheck removed (external DB)
+    depends_on: []
+
+  # ── Gateway ───────────────────────────────────────────────────────────────
+  gateway:
+    environment:
+      <<: *prod_env
+    restart: always
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # ── Static worker ─────────────────────────────────────────────────────────
+  worker_static:
+    environment:
+      <<: *prod_env
+    restart: always
+
+  # ── AI generation worker ─────────────────────────────────────────────────
+  worker_aigen:
+    environment:
+      <<: *prod_env
+    restart: always
+
+  # ── Report worker ─────────────────────────────────────────────────────────
+  worker_report:
+    environment:
+      <<: *prod_env
+    restart: always
+
+  # ── Dynamic worker (KVM passthrough — emulator runs inside container) ─────
+  worker_dynamic:
+    environment:
+      <<: *prod_env
+      # On the GCP VM the emulator runs inside the same container.
+      # Leave ADB_HOST unset so the worker uses the local ADB server.
+      ADB_HOST: ""
+      ADB_PORT: "5555"
+      ANDROID_SERIAL: ${ANDROID_SERIAL:-emulator-5554}
+    devices:
+      - /dev/kvm:/dev/kvm    # KVM passthrough — requires nested-virt on the GCP n2 VM
+    restart: always
+
+  # ── Next.js frontend ──────────────────────────────────────────────────────
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports: ["3000:3000"]
+    restart: always
+    depends_on:
+      gateway: { condition: service_started }

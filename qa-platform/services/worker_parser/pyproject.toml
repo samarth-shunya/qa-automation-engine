@@ -1,0 +1,21 @@
+[project]
+name = "worker-parser"
+version = "0.1.0"
+description = "Test case file parser worker — converts uploaded files to Maestro flows"
+requires-python = ">=3.11"
+dependencies = [
+    "celery>=5.4.0",
+    "pyyaml>=6.0",
+    "openpyxl>=3.1",
+    "qa-shared",
+    "qa-core",
+    "qa-db",
+    "qa-ai",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["worker_parser"]

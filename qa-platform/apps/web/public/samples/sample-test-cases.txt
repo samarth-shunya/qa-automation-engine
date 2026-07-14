@@ -1,0 +1,7 @@
+Test that the app opens to the home screen. Open the app and confirm the Home screen appears.
+
+Test logging in with a mobile number. Open the app, tap Login, enter the mobile number, tap Send OTP, enter the OTP code, tap Verify, and confirm the Home screen appears.
+
+Test searching for a product. Tap Search, type a search term, and confirm that search results appear.
+
+Test adding a product to the cart. Tap the first product, tap Add to Cart, and confirm the item is added to the cart.

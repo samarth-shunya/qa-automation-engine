@@ -1,0 +1,22 @@
+# Mac-side override: run ONLY worker_dynamic (the emulator worker) against the
+# cloud control plane on AWS. Redis (broker + pubsub) and Postgres are reached
+# over an SSH tunnel to the EC2 host (see start-mac-worker.sh):
+#   host.docker.internal:16379 -> EC2 redis:6379
+#   host.docker.internal:15432 -> EC2 postgres:5432
+# Object storage is real AWS S3 (direct, no tunnel). The Android emulator runs
+# on the Mac host; the worker reaches it via ADB (host.docker.internal:5555).
+services:
+  worker_dynamic:
+    environment:
+      DATABASE_URL: postgresql+psycopg://qa:qa@host.docker.internal:15432/qa
+      REDIS_URL: redis://host.docker.internal:16379/0
+      S3_ENDPOINT_URL: https://s3.us-east-1.amazonaws.com
+      S3_PUBLIC_URL: https://s3.us-east-1.amazonaws.com
+      S3_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-lite-latest}
+      ADB_HOST: host.docker.internal
+      ADB_PORT: "5555"

@@ -1,0 +1,26 @@
+# Base image for gateway, worker_aigen, worker_report.
+# uv-managed workspace install. weasyprint needs a few system libs.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    UV_LINK_MODE=copy
+
+# weasyprint runtime deps (pango/cairo/gdk-pixbuf) + libpq for psycopg
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 libffi-dev \
+    libpq5 fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+COPY packages ./packages
+COPY apps ./apps
+COPY services ./services
+
+# Install all workspace members into a venv at /app/.venv
+RUN uv sync --all-packages --frozen --no-dev
+
+ENV PATH="/app/.venv/bin:${PATH}"

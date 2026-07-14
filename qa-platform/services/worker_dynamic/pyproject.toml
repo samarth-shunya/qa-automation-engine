@@ -1,0 +1,22 @@
+[project]
+name = "worker-dynamic"
+version = "0.2.0"
+description = "Dynamic execution worker: device lease, ADB, Maestro, detectors, live view"
+requires-python = ">=3.11"
+dependencies = [
+    "celery>=5.4.0",
+    "pyyaml>=6.0",
+    "defusedxml>=0.7.1",
+    "mitmproxy>=10.0.0",
+    "qa-shared",
+    "qa-core",
+    "qa-db",
+    "qa-ai",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["worker_dynamic"]

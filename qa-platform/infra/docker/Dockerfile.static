@@ -1,0 +1,41 @@
+# Static-analysis worker image: Python base + Android analysis tools.
+# Adds aapt2 (via Android build-tools), apktool, jadx, and a JRE.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    default-jre-headless wget unzip libpq5 \
+    && rm -rf /var/lib/apt/lists/*
+
+# apktool (wrapper + jar)
+RUN wget -q -O /usr/local/bin/apktool \
+    https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool \
+    && wget -q -O /usr/local/bin/apktool.jar \
+    https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar \
+    && chmod +x /usr/local/bin/apktool /usr/local/bin/apktool.jar
+
+# jadx
+RUN wget -q -O /tmp/jadx.zip \
+    https://github.com/skylot/jadx/releases/download/v1.5.0/jadx-1.5.0.zip \
+    && unzip -q /tmp/jadx.zip -d /opt/jadx && rm /tmp/jadx.zip
+ENV PATH="/opt/jadx/bin:${PATH}"
+
+# aapt2 from Android build-tools (cmdline-tools)
+RUN wget -q -O /tmp/tools.zip \
+    https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
+    && unzip -q /tmp/tools.zip -d /opt/android && rm /tmp/tools.zip \
+    && yes | /opt/android/cmdline-tools/bin/sdkmanager --sdk_root=/opt/android "build-tools;34.0.0" >/dev/null 2>&1 || true
+ENV PATH="/opt/android/build-tools/34.0.0:${PATH}"
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+COPY packages ./packages
+COPY apps ./apps
+COPY services ./services
+RUN uv sync --all-packages --frozen --no-dev
+ENV PATH="/app/.venv/bin:${PATH}"

@@ -1,0 +1,141 @@
+# Full stack: light plane (always-on) + dynamic plane (opt-in via --profile dynamic).
+# v0.1 light plane: Postgres + Redis + MinIO + MobSF + gateway + 3 workers.
+# v0.2 dynamic plane: worker_dynamic (needs Android emulator). See MASTERPLAN §11.
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: qa
+      POSTGRES_PASSWORD: qa
+      POSTGRES_DB: qa
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qa"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["miniodata:/data"]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # MobSF is optional; static analysis degrades gracefully without it.
+  mobsf:
+    image: opensecurity/mobile-security-framework-mobsf:latest
+    ports: ["8001:8000"]
+    environment:
+      MOBSF_API_ONLY: "1"
+
+  migrate:
+    build: { context: ., dockerfile: infra/docker/Dockerfile.python }
+    command: ["alembic", "-c", "packages/db/alembic.ini", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://qa:qa@postgres:5432/qa
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  gateway:
+    build: { context: ., dockerfile: infra/docker/Dockerfile.python }
+    command: ["uvicorn", "gateway.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: &svc_env
+      DATABASE_URL: postgresql+psycopg://qa:qa@postgres:5432/qa
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_PUBLIC_URL: http://localhost:9000
+      S3_BUCKET: qa-platform
+      MOBSF_URL: http://mobsf:8000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  worker_static:
+    build: { context: ., dockerfile: infra/docker/Dockerfile.static }
+    command: ["celery", "-A", "worker_static.celery_entry", "worker", "-Q", "q.static", "-c", "1", "-n", "static@%h"]
+    environment: *svc_env
+    init: true
+    depends_on:
+      gateway: { condition: service_started }
+
+  worker_aigen:
+    build: { context: ., dockerfile: infra/docker/Dockerfile.python }
+    command: ["celery", "-A", "worker_aigen.celery_entry", "worker", "-Q", "q.aigen", "-c", "1", "-n", "aigen@%h"]
+    environment: *svc_env
+    init: true
+    depends_on:
+      gateway: { condition: service_started }
+    profiles: ["legacy"]
+
+  worker_report:
+    build: { context: ., dockerfile: infra/docker/Dockerfile.python }
+    command: ["celery", "-A", "worker_report.celery_entry", "worker", "-Q", "q.report", "-c", "1", "-n", "report@%h"]
+    environment: *svc_env
+    init: true
+    depends_on:
+      gateway: { condition: service_started }
+
+  worker_parser:
+    build: { context: ., dockerfile: infra/docker/Dockerfile.python }
+    command: ["celery", "-A", "worker_parser.celery_entry", "worker", "-Q", "q.parse", "-c", "1", "-n", "parser@%h"]
+    environment: *svc_env
+    init: true
+    depends_on:
+      gateway: { condition: service_started }
+
+  # ── Dynamic plane (opt-in) ─────────────────────────────────────────────────
+  # Start with: docker compose --profile dynamic up worker_dynamic
+  # GCP VM: emulator runs inside this container (KVM passthrough, unset ADB_HOST).
+  # Local Mac: emulator runs on host; set ADB_HOST=host.docker.internal ADB_PORT=5555.
+  worker_dynamic:
+    build: { context: ., dockerfile: infra/docker/Dockerfile.dynamic }
+    command: >
+      sh -c "
+        if [ -n \"$$ADB_HOST\" ]; then
+          echo '[startup] pre-connecting ADB to $$ADB_HOST:$$ADB_PORT';
+          adb connect $$ADB_HOST:$$ADB_PORT || true;
+          sleep 1;
+          adb devices;
+        fi;
+        exec celery -A worker_dynamic.celery_entry worker -Q q.dynamic -c 1 -n dynamic@%h
+      "
+    environment:
+      <<: *svc_env
+      ANDROID_SERIAL: ${ANDROID_SERIAL:-}
+      ADB_HOST: ${ADB_HOST:-host.docker.internal}
+      ADB_PORT: ${ADB_PORT:-5555}
+      WAIT_FOR_DEVICE_SECS: ${WAIT_FOR_DEVICE_SECS:-30}
+      QA_ONLY_TITLE: ${QA_ONLY_TITLE:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    init: true
+    restart: unless-stopped   # self-heal: come back after a crash / Docker restart
+    depends_on:
+      gateway: { condition: service_started }
+    profiles: ["dynamic"]
+
+volumes:
+  pgdata:
+  miniodata:

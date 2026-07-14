@@ -1,0 +1,28 @@
+# Dynamic execution worker: ADB + Maestro CLI + Python workspace.
+# Requires KVM passthrough on the host (GCP nested-virt VM) for the emulator.
+# Local dev: emulator runs on the host; container connects via ADB_HOST / ADB_PORT.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    DEBIAN_FRONTEND=noninteractive
+
+# ADB, JRE (Maestro), curl, Tesseract OCR (Phase 2 self-heal fallback)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    android-tools-adb default-jre-headless curl unzip libpq5 \
+    tesseract-ocr \
+    && rm -rf /var/lib/apt/lists/*
+
+# Maestro CLI — installed to /root/.maestro/bin
+RUN curl -Ls "https://get.maestro.mobile.dev" | bash
+ENV PATH="/root/.maestro/bin:${PATH}"
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+COPY packages ./packages
+COPY apps ./apps
+COPY services ./services
+RUN uv sync --all-packages --frozen --no-dev
+ENV PATH="/app/.venv/bin:${PATH}"

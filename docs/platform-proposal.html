@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QA Execution Platform — Executive Proposal</title>
+<style>
+  /* ─── Reset & Base ────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:      #0f1923;
+    --ink-soft: #3d4f60;
+    --ink-mute: #6b7f90;
+    --blue:     #1a56db;
+    --blue-lt:  #e8f0fe;
+    --teal:     #0891b2;
+    --teal-lt:  #e0f2f8;
+    --green:    #059669;
+    --green-lt: #d1fae5;
+    --amber:    #d97706;
+    --amber-lt: #fef3c7;
+    --red:      #dc2626;
+    --red-lt:   #fee2e2;
+    --rule:     #d1dbe5;
+    --bg:       #ffffff;
+    --bg-soft:  #f4f7fa;
+  }
+
+  html { font-size: 14px; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+  }
+
+  /* ─── Print ────────────────────────────────────────────────────────── */
+  @media print {
+    .page-break { page-break-before: always; }
+    .no-break   { page-break-inside: avoid; }
+    body        { font-size: 12px; }
+    .cover      { min-height: 100vh; }
+  }
+
+  /* ─── Cover Page ────────────────────────────────────────────────────── */
+  .cover {
+    min-height: 100vh;
+    background: linear-gradient(150deg, #0f1923 0%, #1a3a5c 60%, #0891b2 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 72px 80px;
+  }
+
+  .cover-logo {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .cover-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+
+  .cover-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+  }
+
+  .cover-title {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 700px;
+  }
+
+  .cover-subtitle {
+    font-size: 18px;
+    font-weight: 400;
+    opacity: 0.75;
+    max-width: 540px;
+  }
+
+  .cover-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+  .pill {
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .cover-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 12px;
+    opacity: 0.55;
+  }
+
+  /* ─── Page wrapper ──────────────────────────────────────────────────── */
+  .page { max-width: 900px; margin: 0 auto; padding: 64px 64px; }
+
+  /* ─── Section ───────────────────────────────────────────────────────── */
+  .section { margin-bottom: 64px; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--rule);
+  }
+
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 28px 0 10px;
+  }
+
+  p { color: var(--ink-soft); margin-bottom: 14px; }
+
+  /* ─── Cards ─────────────────────────────────────────────────────────── */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .cards-2 { grid-template-columns: repeat(2, 1fr); }
+  .cards-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 20px;
+    background: var(--bg-soft);
+  }
+
+  .card-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 4px;
+  }
+
+  .card-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .card-note {
+    font-size: 12px;
+    color: var(--ink-mute);
+    margin-top: 4px;
+  }
+
+  /* ─── Tables ─────────────────────────────────────────────────────────── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 24px; }
+
+  th {
+    background: var(--ink);
+    color: #fff;
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  th:first-child { border-radius: 6px 0 0 6px; }
+  th:last-child  { border-radius: 0 6px 6px 0; }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: var(--bg-soft); }
+
+  td strong { color: var(--ink); }
+
+  /* ─── Badges ─────────────────────────────────────────────────────────── */
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-green  { background: var(--green-lt);  color: var(--green); }
+  .badge-blue   { background: var(--blue-lt);   color: var(--blue); }
+  .badge-amber  { background: var(--amber-lt);  color: var(--amber); }
+  .badge-red    { background: var(--red-lt);    color: var(--red); }
+  .badge-teal   { background: var(--teal-lt);   color: var(--teal); }
+  .badge-gray   { background: #f1f5f9;          color: var(--ink-mute); }
+
+  /* ─── Pipeline Flow ──────────────────────────────────────────────────── */
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 28px 0;
+    overflow-x: auto;
+  }
+
+  .pipe-step {
+    flex: 1;
+    min-width: 100px;
+    background: var(--blue-lt);
+    border: 1.5px solid var(--blue);
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+    position: relative;
+  }
+
+  .pipe-step + .pipe-step { margin-left: 24px; }
+
+  .pipe-step::after {
+    content: "→";
+    position: absolute;
+    right: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--blue);
+    font-size: 16px;
+    font-weight: 700;
+    z-index: 1;
+  }
+
+  .pipe-step:last-child::after { display: none; }
+
+  .pipe-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .pipe-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .pipe-tech {
+    font-size: 10px;
+    color: var(--ink-mute);
+    margin-top: 4px;
+  }
+
+  /* ─── Architecture Box ───────────────────────────────────────────────── */
+  .arch-box {
+    border: 1.5px solid var(--rule);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .arch-header {
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .arch-row {
+    display: flex;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .arch-row:last-child { border-bottom: none; }
+
+  .arch-layer {
+    width: 140px;
+    flex-shrink: 0;
+    background: var(--bg-soft);
+    padding: 14px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-mute);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+  }
+
+  .arch-components {
+    flex: 1;
+    padding: 12px 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--rule);
+    background: #fff;
+    color: var(--ink-soft);
+  }
+
+  .chip-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ─── Callout ────────────────────────────────────────────────────────── */
+  .callout {
+    border-left: 4px solid var(--blue);
+    background: var(--blue-lt);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+  }
+
+  .callout p { margin: 0; color: var(--ink); font-size: 13px; }
+  .callout strong { color: var(--blue); }
+
+  .callout-amber { border-color: var(--amber); background: var(--amber-lt); }
+  .callout-amber p { color: #78350f; }
+
+  .callout-green { border-color: var(--green); background: var(--green-lt); }
+  .callout-green p { color: #065f46; }
+
+  /* ─── Tier Cards ─────────────────────────────────────────────────────── */
+  .tier {
+    border: 1.5px solid var(--rule);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .tier-header {
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tier-name { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .tier-sub  { font-size: 12px; color: var(--ink-mute); margin-top: 2px; }
+
+  .tier-price {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .tier-price-note { font-size: 11px; color: var(--ink-mute); font-weight: 400; }
+
+  .tier-body { padding: 16px 20px; }
+
+  .tier-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .tier-pro  { color: var(--green); }
+  .tier-pro::before  { content: "✓  "; font-weight: 700; }
+  .tier-con  { color: var(--red); }
+  .tier-con::before  { content: "✕  "; font-weight: 700; }
+
+  /* ─── Tech chips grid ────────────────────────────────────────────────── */
+  .tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 24px;
+  }
+
+  .tech-chip {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--rule);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: #fff;
+  }
+
+  .tech-chip.primary {
+    border-color: var(--blue);
+    background: var(--blue-lt);
+    color: var(--blue);
+  }
+
+  /* ─── Status flow ────────────────────────────────────────────────────── */
+  .status-flow {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+
+  .status-node {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 2px solid;
+  }
+
+  .status-arrow { color: var(--ink-mute); font-size: 16px; }
+
+  /* ─── User flow steps ────────────────────────────────────────────────── */
+  .user-steps { counter-reset: step; margin: 20px 0; }
+
+  .user-step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    counter-increment: step;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .step-body { flex: 1; padding-top: 6px; }
+  .step-title { font-weight: 700; color: var(--ink); font-size: 14px; }
+  .step-desc  { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+
+  /* ─── Divider ────────────────────────────────────────────────────────── */
+  hr {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 40px 0;
+  }
+
+  /* ─── Recommended star ───────────────────────────────────────────────── */
+  .recommended-badge {
+    display: inline-block;
+    background: var(--green);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-left: 8px;
+  }
+
+  /* ─── Footer ─────────────────────────────────────────────────────────── */
+  .doc-footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    padding: 28px;
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     COVER PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-logo">Platform Engineering · Confidential</div>
+
+  <div class="cover-body">
+    <div class="cover-eyebrow">Executive Proposal · v1.0</div>
+    <div class="cover-title">AI-Assisted QA<br>Execution Platform</div>
+    <div class="cover-subtitle">
+      A production-ready platform for uploading, executing, and monitoring
+      Android test suites on live emulators — with real-time streaming,
+      pass/fail reporting, and minimal AI overhead.
+    </div>
+    <div class="cover-pills">
+      <span class="pill">Android · Maestro</span>
+      <span class="pill">FastAPI · Next.js</span>
+      <span class="pill">6 Test Formats</span>
+      <span class="pill">Live Emulator Stream</span>
+      <span class="pill">From $73/mo</span>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>Prepared for Leadership Review</span>
+    <span>June 2026</span>
+    <span>Status: Ready for Approval</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     EXECUTIVE SUMMARY
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+<div class="section">
+  <div class="section-label">01 · Executive Summary</div>
+  <h2>The Platform in 60 Seconds</h2>
+
+  <p>
+    This document outlines an <strong>AI-Assisted QA Execution Platform</strong> for Android mobile applications.
+    The platform allows QA engineers to upload their own test cases in any standard format, select an Android emulator,
+    and execute the full test suite automatically — watching it run live in the browser, just like BrowserStack or Sauce Labs,
+    but self-hosted and significantly cheaper.
+  </p>
+
+  <div class="callout callout-green">
+    <p>
+      <strong>The core value proposition:</strong> A QA engineer uploads an APK and a test case file.
+      The platform executes every test on a real Android emulator, streams the screen live,
+      captures screenshots and crash logs per step, and delivers a full pass/fail report with video — in under 45 minutes,
+      fully automated.
+    </p>
+  </div>
+
+  <div class="cards cards-4">
+    <div class="card">
+      <div class="card-label">Supported Test Formats</div>
+      <div class="card-value">6</div>
+      <div class="card-note">Gherkin, YAML, JSON, CSV, Excel, Plain English</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Max Test Cases / Run</div>
+      <div class="card-value">100</div>
+      <div class="card-note">Hard cap on single emulator MVP</div>
+    </div>
+    <div class="card">
+      <div class="card-label">MVP Monthly Cost</div>
+      <div class="card-value">$73</div>
+      <div class="card-note">Scale-to-zero, 10 runs/day</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Time to 100 Tests</div>
+      <div class="card-value">~100 min</div>
+      <div class="card-note">Single emulator · ~34 min with 3 emulators</div>
+    </div>
+  </div>
+
+  <h3>What AI does — and what it does not do</h3>
+  <p>
+    AI plays a narrow, supporting role. It is <strong>not</strong> responsible for generating or discovering test cases.
+    That is the QA engineer's job. AI only:
+  </p>
+  <table>
+    <tr><th>AI Does</th><th>AI Does Not Do</th></tr>
+    <tr><td>Convert plain English test cases into executable automation steps</td><td>Generate or discover test cases autonomously</td></tr>
+    <tr><td>Self-heal broken UI locators when an element moves between app versions</td><td>Decide what to test or explore the application</td></tr>
+    <tr><td>Explain root causes of crashes and failures in plain language</td><td>Replace the QA engineer's judgement</td></tr>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PROBLEM STATEMENT
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">02 · Problem Statement</div>
+  <h2>What We're Solving</h2>
+
+  <div class="cards cards-2">
+    <div class="card">
+      <div class="card-icon">⏱</div>
+      <div class="card-label">Manual QA is slow</div>
+      <p style="font-size:13px;margin-top:8px;color:var(--ink-soft);">
+        QA engineers manually execute the same test cases on every release. A 50-case regression suite can take
+        3–5 hours of human time. Releases get delayed or tests get skipped.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💸</div>
+      <div class="card-label">Existing tools are expensive</div>
+      <p style="font-size:13px;margin-top:8px;color:var(--ink-soft);">
+        BrowserStack, Sauce Labs, and LambdaTest charge $400–2,000+/month. They don't allow custom
+        on-premise deployment or fine-grained control over execution.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <div class="card-label">Data leaves the building</div>
+      <p style="font-size:13px;margin-top:8px;color:var(--ink-soft);">
+        SaaS testing platforms require uploading proprietary APKs and test data to third-party servers —
+        a compliance and IP concern for many organisations.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧩</div>
+      <div class="card-label">No ownership of test results</div>
+      <p style="font-size:13px;margin-top:8px;color:var(--ink-soft);">
+        External platforms hold your test history, reports, and screenshots. If you stop paying,
+        you lose access. Self-hosted means full data ownership.
+      </p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     COMPETITIVE LANDSCAPE
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">03 · Competitive Landscape</div>
+  <h2>How Existing Platforms Work — and Why We're Building Our Own</h2>
+
+  <p>
+    Platforms like BrowserStack, Sauce Labs, and LambdaTest are the industry benchmark.
+    Understanding how they work makes it clear both why they cost so much and why a self-hosted
+    alternative delivers better economics for teams that own their testing workflow.
+  </p>
+
+  <h3>What They Actually Have — A Physical Device Farm</h3>
+  <p>
+    The core of every major testing platform is a warehouse full of real physical devices, plugged
+    in 24/7 via USB hubs into server racks. BrowserStack publicly states they operate over
+    <strong>3,000+ real devices</strong> across global data centers.
+  </p>
+
+  <div class="arch-box">
+    <div class="arch-header">How a BrowserStack / Sauce Labs Data Center Works</div>
+    <div class="arch-row">
+      <div class="arch-layer">Android Farm</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#22c55e;"></span>Samsung Galaxy S23 ×5 units</span>
+        <span class="chip"><span class="chip-dot" style="background:#22c55e;"></span>Pixel 7 ×5 units</span>
+        <span class="chip"><span class="chip-dot" style="background:#22c55e;"></span>OnePlus 11 ×3 units</span>
+        <span class="chip"><span class="chip-dot" style="background:#22c55e;"></span>Xiaomi 13 ×3 units</span>
+        <span class="chip"><span class="chip-dot" style="background:#6b7f90;"></span>500+ more models</span>
+      </div>
+    </div>
+    <div class="arch-row">
+      <div class="arch-layer">iOS Farm</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#0891b2;"></span>Hundreds of Mac Minis (Apple requires macOS)</span>
+        <span class="chip"><span class="chip-dot" style="background:#0891b2;"></span>iPhone 15, 14, 13, 12… via USB</span>
+        <span class="chip"><span class="chip-dot" style="background:#0891b2;"></span>iOS Simulators running on same Macs</span>
+      </div>
+    </div>
+    <div class="arch-row">
+      <div class="arch-layer">Emulator Farm</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#d97706;"></span>Android 8, 9, 10 — no physical devices exist for old versions</span>
+        <span class="chip"><span class="chip-dot" style="background:#d97706;"></span>Linux servers with KVM (same tech as our platform)</span>
+      </div>
+    </div>
+    <div class="arch-row">
+      <div class="arch-layer">Live Streaming</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#7c3aed;"></span>WebRTC (H.264 video, 30fps — same tech as Zoom)</span>
+        <span class="chip"><span class="chip-dot" style="background:#7c3aed;"></span>Global CDN — servers near every user</span>
+        <span class="chip"><span class="chip-dot" style="background:#7c3aed;"></span>Adaptive bitrate — adjusts to connection quality</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Why They Are So Fast</h3>
+  <table>
+    <tr><th>Reason</th><th>How They Do It</th><th>Impact</th></tr>
+    <tr>
+      <td><strong>Real hardware, no emulation</strong></td>
+      <td>Physical devices — no QEMU translation layer</td>
+      <td>4–8× faster per operation. A screen tap takes ~50ms vs ~400ms on emulator</td>
+    </tr>
+    <tr>
+      <td><strong>Always-warm devices</strong></td>
+      <td>Devices never shut down. Previous test wiped, home screen ready before you start</td>
+      <td>Zero boot time. Test starts in seconds, not 30–90 seconds</td>
+    </tr>
+    <tr>
+      <td><strong>WebRTC live streaming</strong></td>
+      <td>Same video protocol as Zoom — H.264 encoded, 30fps, peer-to-peer delivery</td>
+      <td>Feels like watching someone use the phone in real time. Not a 2fps slideshow</td>
+    </tr>
+    <tr>
+      <td><strong>Global data centers</strong></td>
+      <td>Servers in US, EU, Asia — devices physically close to every user</td>
+      <td>Low latency regardless of where in the world you connect from</td>
+    </tr>
+  </table>
+
+  <h3>Device Matrix Testing — Why It Matters</h3>
+  <p>The real value of a device farm is running the same tests across different OS versions and manufacturer skins to catch compatibility bugs that only appear on specific hardware:</p>
+
+  <div class="cards cards-2">
+    <div class="card">
+      <div class="card-label">Manufacturer differences (same Android OS)</div>
+      <p style="font-size:12px;margin-top:8px;color:var(--ink-soft);">
+        Samsung's One UI moves button positions. Xiaomi's MIUI replaces standard dialogs.
+        OnePlus gestures can intercept taps. These bugs never appear on a stock Android emulator —
+        only on real branded hardware.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-label">OS version differences (same device brand)</div>
+      <p style="font-size:12px;margin-top:8px;color:var(--ink-soft);">
+        Android 13 added per-app notification permissions — a new dialog your test must handle.
+        Android 12 introduced Material You which can shift UI positions.
+        Android 11 enforced scoped storage. Each version can silently break something.
+      </p>
+    </div>
+  </div>
+
+  <h3>Why Their Pricing Is What It Is</h3>
+  <table>
+    <tr><th>Cost Driver</th><th>Estimated Cost</th></tr>
+    <tr><td>3,000+ physical devices × ~$400 average unit cost</td><td><strong>~$1.2M hardware</strong></td></tr>
+    <tr><td>200+ Mac Minis for iOS × $800 each</td><td><strong>~$160,000 iOS infra</strong></td></tr>
+    <tr><td>Annual device refresh (new iPhones + Android flagships every year)</td><td><strong>~$300,000/year</strong></td></tr>
+    <tr><td>Global data center costs (power, cooling, space, staff)</td><td><strong>$500,000+/year</strong></td></tr>
+    <tr><td>WebRTC CDN infrastructure</td><td><strong>$50,000+/year</strong></td></tr>
+  </table>
+  <p>This infrastructure bill is why BrowserStack charges $400–$2,000/month. They are amortising $2M+ in capital and $1M+/year in operating costs across their customer base.</p>
+
+  <h3>Our Platform vs The Big Players — Honest Comparison</h3>
+  <table>
+    <tr><th>Capability</th><th>Our Platform</th><th>BrowserStack / Sauce Labs</th></tr>
+    <tr>
+      <td><strong>Monthly cost</strong></td>
+      <td><span class="badge badge-green">$73–$290/mo</span></td>
+      <td><span class="badge badge-red">$400–$2,000+/mo</span></td>
+    </tr>
+    <tr>
+      <td><strong>Data ownership</strong></td>
+      <td><span class="badge badge-green">Full — your server, your data</span></td>
+      <td><span class="badge badge-red">None — their servers</span></td>
+    </tr>
+    <tr>
+      <td><strong>Test case formats</strong></td>
+      <td><span class="badge badge-green">6 formats incl. plain English</span></td>
+      <td><span class="badge badge-amber">Appium / Espresso scripts only</span></td>
+    </tr>
+    <tr>
+      <td><strong>Live streaming quality</strong></td>
+      <td><span class="badge badge-amber">JPEG ~2fps (MVP) → WebRTC in roadmap</span></td>
+      <td><span class="badge badge-green">WebRTC 30fps smooth video</span></td>
+    </tr>
+    <tr>
+      <td><strong>Android devices</strong></td>
+      <td><span class="badge badge-amber">Emulators now · real phones in v1.3</span></td>
+      <td><span class="badge badge-green">1,500+ real Android devices</span></td>
+    </tr>
+    <tr>
+      <td><strong>iOS support</strong></td>
+      <td><span class="badge badge-amber">v2.0 roadmap (Mac Mini worker)</span></td>
+      <td><span class="badge badge-green">Full iOS real + simulator</span></td>
+    </tr>
+    <tr>
+      <td><strong>Device matrix (multi-OS)</strong></td>
+      <td><span class="badge badge-amber">Manual emulator config</span></td>
+      <td><span class="badge badge-green">One-click 3,000+ device catalogue</span></td>
+    </tr>
+    <tr>
+      <td><strong>Self-hosted / on-prem</strong></td>
+      <td><span class="badge badge-green">Yes — runs entirely on your infrastructure</span></td>
+      <td><span class="badge badge-red">No — cloud only</span></td>
+    </tr>
+    <tr>
+      <td><strong>Custom workflow control</strong></td>
+      <td><span class="badge badge-green">Full — open codebase, any integration</span></td>
+      <td><span class="badge badge-amber">API only — limited customisation</span></td>
+    </tr>
+    <tr>
+      <td><strong>Break-even vs BrowserStack</strong></td>
+      <td><span class="badge badge-green">Month 1 — immediate savings</span></td>
+      <td>—</td>
+    </tr>
+  </table>
+
+  <div class="callout callout-green">
+    <p>
+      <strong>Our positioning:</strong> We are not replacing BrowserStack for teams that need 3,000 device combinations.
+      We are the right choice for teams that need reliable Android test execution, full data ownership,
+      custom test formats, and a $73–$290/month bill instead of $400–$2,000.
+      The underlying architecture — device lease, ADB, automation runner, live stream — is identical to theirs.
+      We operate at a scale appropriate to our needs and grow into broader device coverage as usage justifies the investment.
+    </p>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     USER FLOW
+═══════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-label">04 · User Flow</div>
+  <h2>How a QA Engineer Uses the Platform</h2>
+
+  <div class="user-steps">
+    <div class="user-step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Upload the APK</div>
+        <div class="step-desc">
+          Drag and drop a debug Android APK (`.apk` file) onto the platform.
+          The system automatically extracts the package name, version code, and version name.
+          The APK is stored securely in object storage — it never touches the application server.
+        </div>
+      </div>
+    </div>
+    <div class="user-step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Upload Test Cases</div>
+        <div class="step-desc">
+          Upload a test case file in any supported format: Gherkin (.feature), YAML, JSON, CSV, Excel, or plain English text.
+          The platform immediately shows a preview — how many test cases were parsed, which suites they belong to,
+          and an estimated execution time. Any format errors are shown before the run starts.
+        </div>
+      </div>
+    </div>
+    <div class="user-step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Click "Start Execution"</div>
+        <div class="step-desc">
+          Confirm the test suite and click Start. The platform validates the test cases, converts them
+          to executable automation flows, leases an Android emulator, installs the APK, and begins execution.
+          No manual setup required.
+        </div>
+      </div>
+    </div>
+    <div class="user-step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Watch the Emulator Live</div>
+        <div class="step-desc">
+          The browser shows a live view of the Android emulator as tests run — the same experience as
+          BrowserStack Live or Sauce Labs. The current test case name, step being executed, and live pass/fail
+          status update in real time alongside the emulator stream.
+        </div>
+      </div>
+    </div>
+    <div class="user-step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">Review the Report</div>
+        <div class="step-desc">
+          When execution finishes, a full report is generated automatically. It includes: pass/fail per test case,
+          a screenshot after each step, full logcat logs, crash reports with root cause analysis,
+          and an execution timeline. Downloadable as PDF or JSON.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FULL PIPELINE
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">05 · System Pipeline</div>
+  <h2>End-to-End Execution Flow</h2>
+
+  <p>Every run passes through the following pipeline automatically. No manual steps between upload and report.</p>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <div class="pipe-num">Step 1</div>
+      <div class="pipe-name">APK Upload</div>
+      <div class="pipe-tech">Presigned URL → GCS</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">Step 2</div>
+      <div class="pipe-name">Test Case Upload</div>
+      <div class="pipe-tech">6 formats supported</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">Step 3</div>
+      <div class="pipe-name">Parse & Validate</div>
+      <div class="pipe-tech">worker_parser · AI for NL</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">Step 4</div>
+      <div class="pipe-name">Generate Flows</div>
+      <div class="pipe-tech">Maestro YAML gen</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">Step 5</div>
+      <div class="pipe-name">Launch Emulator</div>
+      <div class="pipe-tech">Android AVD · ADB</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">Step 6</div>
+      <div class="pipe-name">Install APK</div>
+      <div class="pipe-tech">adb install</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">Step 7</div>
+      <div class="pipe-name">Execute Tests</div>
+      <div class="pipe-tech">Maestro · self-heal</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">Step 8</div>
+      <div class="pipe-name">Stream Live</div>
+      <div class="pipe-tech">WebSocket · JPEG</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">Step 9</div>
+      <div class="pipe-name">Generate Report</div>
+      <div class="pipe-tech">PDF + JSON</div>
+    </div>
+  </div>
+
+  <h3>Run Status Machine</h3>
+  <div class="status-flow">
+    <div class="status-node" style="border-color:#6b7f90;color:#6b7f90;">QUEUED</div>
+    <span class="status-arrow">→</span>
+    <div class="status-node" style="border-color:#0891b2;color:#0891b2;">PARSING</div>
+    <span class="status-arrow">→</span>
+    <div class="status-node" style="border-color:#1a56db;color:#1a56db;">PARSED</div>
+    <span class="status-arrow">→</span>
+    <div class="status-node" style="border-color:#d97706;color:#d97706;">RUNNING</div>
+    <span class="status-arrow">→</span>
+    <div class="status-node" style="border-color:#059669;color:#059669;">DONE</div>
+    &nbsp;&nbsp;
+    <div class="status-node" style="border-color:#dc2626;color:#dc2626;">PARSE_FAILED</div>
+    <div class="status-node" style="border-color:#dc2626;color:#dc2626;">FAILED</div>
+    <div class="status-node" style="border-color:#6b7f90;color:#6b7f90;">CANCELLED</div>
+  </div>
+
+  <div class="callout callout-amber">
+    <p>
+      <strong>Parse failure = zero emulator cost.</strong> If a test case file has format errors,
+      the run stops at PARSE_FAILED before any emulator is leased. The user fixes the file and re-uploads.
+      No compute is wasted.
+    </p>
+  </div>
+
+  <h3>Test Case Formats Supported</h3>
+  <table>
+    <tr>
+      <th>Format</th><th>Extension</th><th>AI Required</th><th>Best For</th>
+    </tr>
+    <tr>
+      <td><strong>Gherkin / BDD</strong></td>
+      <td><span class="badge badge-blue">.feature</span></td>
+      <td><span class="badge badge-green">No</span></td>
+      <td>Teams using Cucumber / Behave / BDD workflows</td>
+    </tr>
+    <tr>
+      <td><strong>YAML</strong></td>
+      <td><span class="badge badge-blue">.yaml</span></td>
+      <td><span class="badge badge-green">No</span></td>
+      <td>Developers, CI pipeline generation</td>
+    </tr>
+    <tr>
+      <td><strong>JSON</strong></td>
+      <td><span class="badge badge-blue">.json</span></td>
+      <td><span class="badge badge-green">No</span></td>
+      <td>API-driven or programmatically generated suites</td>
+    </tr>
+    <tr>
+      <td><strong>CSV</strong></td>
+      <td><span class="badge badge-blue">.csv</span></td>
+      <td><span class="badge badge-green">No</span></td>
+      <td>QA teams managing tests in spreadsheets</td>
+    </tr>
+    <tr>
+      <td><strong>Excel</strong></td>
+      <td><span class="badge badge-blue">.xlsx</span></td>
+      <td><span class="badge badge-green">No</span></td>
+      <td>Non-technical QA teams, large test suites</td>
+    </tr>
+    <tr>
+      <td><strong>Plain English</strong></td>
+      <td><span class="badge badge-blue">.txt / .md</span></td>
+      <td><span class="badge badge-amber">Gemini Flash</span></td>
+      <td>Exploratory or ad-hoc test cases written in natural language</td>
+    </tr>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     ARCHITECTURE
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">06 · Architecture</div>
+  <h2>System Architecture</h2>
+
+  <div class="arch-box">
+    <div class="arch-header">Service Architecture — Single GCP VM (MVP)</div>
+
+    <div class="arch-row">
+      <div class="arch-layer">Frontend</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#1a56db;"></span>Next.js 14 (App Router)</span>
+        <span class="chip"><span class="chip-dot" style="background:#0ea5e9;"></span>TypeScript</span>
+        <span class="chip"><span class="chip-dot" style="background:#06b6d4;"></span>Tailwind CSS</span>
+        <span class="chip"><span class="chip-dot" style="background:#6366f1;"></span>shadcn/ui</span>
+        <span class="chip"><span class="chip-dot" style="background:#22c55e;"></span>WebSocket Live View</span>
+      </div>
+    </div>
+
+    <div class="arch-row">
+      <div class="arch-layer">API Gateway</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#059669;"></span>FastAPI</span>
+        <span class="chip"><span class="chip-dot" style="background:#059669;"></span>REST API</span>
+        <span class="chip"><span class="chip-dot" style="background:#059669;"></span>WebSocket Relay</span>
+        <span class="chip"><span class="chip-dot" style="background:#059669;"></span>Presigned Uploads</span>
+      </div>
+    </div>
+
+    <div class="arch-row">
+      <div class="arch-layer">Workers</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#d97706;"></span>worker_parser (NEW)</span>
+        <span class="chip"><span class="chip-dot" style="background:#dc2626;"></span>worker_dynamic (Execution)</span>
+        <span class="chip"><span class="chip-dot" style="background:#7c3aed;"></span>worker_report</span>
+        <span class="chip"><span class="chip-dot" style="background:#6b7f90;"></span>worker_static (Optional)</span>
+      </div>
+    </div>
+
+    <div class="arch-row">
+      <div class="arch-layer">Execution</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#16a34a;"></span>Android Emulator (AVD)</span>
+        <span class="chip"><span class="chip-dot" style="background:#16a34a;"></span>ADB</span>
+        <span class="chip"><span class="chip-dot" style="background:#16a34a;"></span>Maestro Runner</span>
+        <span class="chip"><span class="chip-dot" style="background:#16a34a;"></span>Self-Heal (A11y → OCR → Vision)</span>
+        <span class="chip"><span class="chip-dot" style="background:#16a34a;"></span>Crash / ANR Detection</span>
+      </div>
+    </div>
+
+    <div class="arch-row">
+      <div class="arch-layer">Data Layer</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#0891b2;"></span>PostgreSQL 15</span>
+        <span class="chip"><span class="chip-dot" style="background:#dc2626;"></span>Redis (Queue + Pub/Sub)</span>
+        <span class="chip"><span class="chip-dot" style="background:#0891b2;"></span>GCS (Object Storage)</span>
+      </div>
+    </div>
+
+    <div class="arch-row">
+      <div class="arch-layer">AI Layer</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#7c3aed;"></span>Gemini Flash (NL Parsing)</span>
+        <span class="chip"><span class="chip-dot" style="background:#7c3aed;"></span>Gemini Vision (Locator fallback only)</span>
+        <span class="chip"><span class="chip-dot" style="background:#7c3aed;"></span>Tesseract OCR</span>
+      </div>
+    </div>
+
+    <div class="arch-row">
+      <div class="arch-layer">Infrastructure</div>
+      <div class="arch-components">
+        <span class="chip"><span class="chip-dot" style="background:#0f1923;"></span>GCP n2-standard-8</span>
+        <span class="chip"><span class="chip-dot" style="background:#0f1923;"></span>KVM / Nested Virt</span>
+        <span class="chip"><span class="chip-dot" style="background:#0f1923;"></span>Docker Compose</span>
+        <span class="chip"><span class="chip-dot" style="background:#0f1923;"></span">nginx + Let's Encrypt</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Key Architecture Principles</h3>
+  <table>
+    <tr><th>Principle</th><th>Decision</th><th>Why</th></tr>
+    <tr>
+      <td><strong>Artifact by reference</strong></td>
+      <td>APKs, screenshots, videos, reports stored in GCS. Database holds keys only.</td>
+      <td>DB never becomes a bottleneck for large binary files. Unlimited storage scales cheaply.</td>
+    </tr>
+    <tr>
+      <td><strong>Device queue hard cap</strong></td>
+      <td>Execution queue concurrency = physical emulator count. No overcommit.</td>
+      <td>Prevents OOM and emulator instability. Queue backpressure instead of overspend.</td>
+    </tr>
+    <tr>
+      <td><strong>Parse before lease</strong></td>
+      <td>Test cases are fully parsed and validated before an emulator is leased.</td>
+      <td>A bad test file costs zero emulator time. Fast feedback loop for the QA engineer.</td>
+    </tr>
+    <tr>
+      <td><strong>Stateless gateway</strong></td>
+      <td>FastAPI gateway never holds APK bytes or file state in memory.</td>
+      <td>Gateway can restart or scale without losing data. All state is in Postgres or Redis.</td>
+    </tr>
+    <tr>
+      <td><strong>Self-healing locators</strong></td>
+      <td>On element miss: a11y tree → OCR → Vision LLM (cached for 7 days).</td>
+      <td>Tests don't break when UI changes slightly between app versions. Healed locators are free on re-runs.</td>
+    </tr>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     TECH STACK
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">07 · Tech Stack</div>
+  <h2>Technology Stack</h2>
+
+  <h3>Frontend</h3>
+  <div class="tech-grid">
+    <span class="tech-chip primary">Next.js 14 (App Router)</span>
+    <span class="tech-chip primary">TypeScript</span>
+    <span class="tech-chip primary">Tailwind CSS</span>
+    <span class="tech-chip primary">shadcn/ui</span>
+    <span class="tech-chip">WebSocket (live stream)</span>
+    <span class="tech-chip">React</span>
+  </div>
+
+  <h3>Backend & API</h3>
+  <div class="tech-grid">
+    <span class="tech-chip primary">FastAPI (Python)</span>
+    <span class="tech-chip primary">Celery (task queue)</span>
+    <span class="tech-chip primary">Redis (broker + pub/sub)</span>
+    <span class="tech-chip">SQLAlchemy + Alembic</span>
+    <span class="tech-chip">Pydantic v2</span>
+    <span class="tech-chip">uv (Python packaging)</span>
+  </div>
+
+  <h3>Test Execution</h3>
+  <div class="tech-grid">
+    <span class="tech-chip primary">Maestro (automation)</span>
+    <span class="tech-chip primary">Android Emulator (AVD)</span>
+    <span class="tech-chip primary">ADB (Android Debug Bridge)</span>
+    <span class="tech-chip">Appium (advanced fallback)</span>
+    <span class="tech-chip">Tesseract OCR</span>
+    <span class="tech-chip">UIAutomator2</span>
+  </div>
+
+  <h3>Test Case Parsing</h3>
+  <div class="tech-grid">
+    <span class="tech-chip primary">lark / behave (Gherkin)</span>
+    <span class="tech-chip primary">PyYAML</span>
+    <span class="tech-chip primary">openpyxl (Excel)</span>
+    <span class="tech-chip">stdlib csv, json</span>
+    <span class="tech-chip">Gemini Flash (NL only)</span>
+  </div>
+
+  <h3>Data & Storage</h3>
+  <div class="tech-grid">
+    <span class="tech-chip primary">PostgreSQL 15</span>
+    <span class="tech-chip primary">Google Cloud Storage (GCS)</span>
+    <span class="tech-chip primary">Redis 7</span>
+    <span class="tech-chip">MinIO (local dev)</span>
+  </div>
+
+  <h3>AI</h3>
+  <div class="tech-grid">
+    <span class="tech-chip primary">Gemini Flash (NL parsing + triage)</span>
+    <span class="tech-chip primary">Gemini Vision (locator fallback)</span>
+    <span class="tech-chip">Tesseract OCR (locator fallback)</span>
+  </div>
+
+  <h3>Infrastructure</h3>
+  <div class="tech-grid">
+    <span class="tech-chip primary">GCP (n2 family, nested virt)</span>
+    <span class="tech-chip primary">Docker Compose</span>
+    <span class="tech-chip">nginx</span>
+    <span class="tech-chip">Let's Encrypt (SSL)</span>
+    <span class="tech-chip">Cloud SQL</span>
+    <span class="tech-chip">GCP Secret Manager</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     COST BREAKDOWN
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">08 · Cost Analysis</div>
+  <h2>Full Cost Breakdown</h2>
+
+  <div class="callout">
+    <p>
+      <strong>Important infrastructure constraint:</strong> Android emulators require hardware virtualisation (KVM).
+      Only GCP N2 / C2 machine families support nested virtualisation.
+      Budget E2 machines do NOT work. This constraint applies to all cloud providers.
+    </p>
+  </div>
+
+  <h3>Per-Component Monthly Cost (50 runs/month, 1 emulator)</h3>
+  <table>
+    <tr><th>Component</th><th>Choice (MVP)</th><th>Always-On $/mo</th><th>Scale-to-Zero $/mo</th></tr>
+    <tr>
+      <td><strong>Compute VM</strong></td>
+      <td>GCP n2-standard-8 (8 vCPU, 32 GB)</td>
+      <td>$273</td>
+      <td>~$57</td>
+    </tr>
+    <tr>
+      <td><strong>Database</strong></td>
+      <td>Cloud SQL db-g1-small (PostgreSQL 15)</td>
+      <td>$14</td>
+      <td>$14</td>
+    </tr>
+    <tr>
+      <td><strong>Object Storage</strong></td>
+      <td>Google Cloud Storage (Standard)</td>
+      <td>~$1</td>
+      <td>~$1</td>
+    </tr>
+    <tr>
+      <td><strong>Redis</strong></td>
+      <td>Docker container on VM (shared)</td>
+      <td>$0</td>
+      <td>$0</td>
+    </tr>
+    <tr>
+      <td><strong>AI (Gemini Flash)</strong></td>
+      <td>NL parsing + failure triage only</td>
+      <td>&lt;$0.01</td>
+      <td>&lt;$0.01</td>
+    </tr>
+    <tr>
+      <td><strong>Domain + SSL</strong></td>
+      <td>.com domain + Let's Encrypt</td>
+      <td>~$1.20</td>
+      <td>~$1.20</td>
+    </tr>
+    <tr>
+      <td><strong>Monitoring</strong></td>
+      <td>Cloud Monitoring free tier + Grafana Cloud free</td>
+      <td>$0</td>
+      <td>$0</td>
+    </tr>
+    <tr style="background:var(--green-lt);">
+      <td><strong>Total</strong></td>
+      <td></td>
+      <td><strong>~$289/mo</strong></td>
+      <td><strong>~$73/mo</strong></td>
+    </tr>
+  </table>
+
+  <p><em>Scale-to-zero assumes 5 active hours/day at 10 runs/day × ~30 min avg. VM stops when idle.</em></p>
+
+  <h3>Comparison: Self-Hosted vs SaaS Alternatives</h3>
+  <table>
+    <tr><th>Platform</th><th>$/mo (50 runs)</th><th>Data Ownership</th><th>Custom Formats</th><th>Self-hosted</th></tr>
+    <tr>
+      <td><strong>This Platform (MVP, scale-to-zero)</strong></td>
+      <td><strong>~$73</strong></td>
+      <td><span class="badge badge-green">Full</span></td>
+      <td><span class="badge badge-green">Yes (6 formats)</span></td>
+      <td><span class="badge badge-green">Yes</span></td>
+    </tr>
+    <tr>
+      <td>BrowserStack Automate</td>
+      <td>~$400</td>
+      <td><span class="badge badge-red">No</span></td>
+      <td><span class="badge badge-amber">Limited</span></td>
+      <td><span class="badge badge-red">No</span></td>
+    </tr>
+    <tr>
+      <td>Sauce Labs</td>
+      <td>~$600</td>
+      <td><span class="badge badge-red">No</span></td>
+      <td><span class="badge badge-amber">Limited</span></td>
+      <td><span class="badge badge-red">No</span></td>
+    </tr>
+    <tr>
+      <td>LambdaTest</td>
+      <td>~$200</td>
+      <td><span class="badge badge-red">No</span></td>
+      <td><span class="badge badge-amber">Limited</span></td>
+      <td><span class="badge badge-red">No</span></td>
+    </tr>
+    <tr>
+      <td>AWS Device Farm</td>
+      <td>~$250 (pay-per-min)</td>
+      <td><span class="badge badge-red">No</span></td>
+      <td><span class="badge badge-amber">Limited</span></td>
+      <td><span class="badge badge-red">No</span></td>
+    </tr>
+    <tr>
+      <td>Genymotion Cloud</td>
+      <td>~$1,500</td>
+      <td><span class="badge badge-red">No</span></td>
+      <td><span class="badge badge-amber">Limited</span></td>
+      <td><span class="badge badge-red">No</span></td>
+    </tr>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     EMULATOR SCALING
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">09 · Emulator Scaling</div>
+  <h2>Emulator Count — Time vs Cost Tradeoffs</h2>
+
+  <p>
+    The platform supports running test cases in parallel across multiple emulators.
+    Each additional emulator reduces execution time proportionally, but requires a larger VM.
+    Here is the full breakdown.
+  </p>
+
+  <h3>Execution Time vs Emulator Count (100 test cases)</h3>
+  <table>
+    <tr>
+      <th>Emulators</th>
+      <th>Time: 10 cases</th>
+      <th>Time: 50 cases</th>
+      <th>Time: 100 cases</th>
+      <th>VM Required</th>
+      <th>Always-On $/mo</th>
+      <th>Scale-to-Zero $/mo</th>
+    </tr>
+    <tr>
+      <td><strong>1</strong> <span class="recommended-badge">MVP</span></td>
+      <td>~10 min</td>
+      <td>~50 min</td>
+      <td><strong>~100 min</strong></td>
+      <td>n2-standard-8</td>
+      <td>~$289</td>
+      <td><strong>~$73</strong></td>
+    </tr>
+    <tr>
+      <td><strong>2</strong></td>
+      <td>~5 min</td>
+      <td>~25 min</td>
+      <td><strong>~50 min</strong></td>
+      <td>n2-standard-8*</td>
+      <td>~$289</td>
+      <td>~$73</td>
+    </tr>
+    <tr>
+      <td><strong>3</strong> <span class="recommended-badge">Sweet Spot</span></td>
+      <td>~4 min</td>
+      <td>~17 min</td>
+      <td><strong>~34 min</strong></td>
+      <td>n2-standard-16</td>
+      <td>~$614</td>
+      <td>~$128</td>
+    </tr>
+    <tr>
+      <td><strong>5</strong></td>
+      <td>~2 min</td>
+      <td>~10 min</td>
+      <td><strong>~20 min</strong></td>
+      <td>n2-standard-32</td>
+      <td>~$1,157</td>
+      <td>~$241</td>
+    </tr>
+    <tr>
+      <td><strong>8</strong></td>
+      <td>~1.5 min</td>
+      <td>~7 min</td>
+      <td><strong>~13 min</strong></td>
+      <td>n2-standard-64</td>
+      <td>~$2,252</td>
+      <td>~$469</td>
+    </tr>
+  </table>
+  <p><em>*2 emulators can fit on n2-standard-8 if memory is carefully managed. Not recommended for sustained load.</em></p>
+
+  <div class="callout callout-green">
+    <p>
+      <strong>Going from 1 to 2 emulators is nearly free.</strong>
+      Both fit on the same n2-standard-8 VM at the same cost — halving execution time with no additional spend.
+      This is the first scaling step when queue wait times increase.
+    </p>
+  </div>
+
+  <h3>Cost Per Minute Saved (vs 1 emulator baseline)</h3>
+  <table>
+    <tr><th>Upgrade</th><th>Minutes Saved (100 cases)</th><th>Extra Cost/mo (scale-to-zero)</th><th>Cost per Minute Saved</th></tr>
+    <tr>
+      <td>1 → 2 emulators</td>
+      <td>50 min</td>
+      <td>$0</td>
+      <td><span class="badge badge-green">Free</span></td>
+    </tr>
+    <tr>
+      <td>2 → 3 emulators</td>
+      <td>+16 min</td>
+      <td>+$55/mo</td>
+      <td>~$3.44/min</td>
+    </tr>
+    <tr>
+      <td>3 → 5 emulators</td>
+      <td>+14 min</td>
+      <td>+$113/mo</td>
+      <td>~$8.07/min</td>
+    </tr>
+    <tr>
+      <td>5 → 8 emulators</td>
+      <td>+7 min</td>
+      <td>+$228/mo</td>
+      <td>~$32.57/min</td>
+    </tr>
+  </table>
+
+  <p>
+    Diminishing returns set in sharply beyond 3 emulators. <strong>The 1→3 emulator range gives the best
+    time-per-dollar improvement.</strong> Beyond 5 emulators, you are paying significantly per minute saved —
+    justified only when SLA commitments or high daily run volumes demand it.
+  </p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     HOSTING TIERS
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">10 · Hosting Tiers</div>
+  <h2>Hosting Tier Comparison</h2>
+
+  <!-- Tier 1 -->
+  <div class="tier">
+    <div class="tier-header">
+      <div>
+        <div class="tier-name">Tier 1 — Hobby / Internal Tool</div>
+        <div class="tier-sub">Solo developer or internal QA team · &lt; 5 runs/day</div>
+      </div>
+      <div class="tier-price">~$65<span class="tier-price-note">/mo</span></div>
+    </div>
+    <div class="tier-body">
+      <div style="font-size:12px;color:var(--ink-mute);margin-bottom:12px;">
+        n2-standard-8 (scale-to-zero) · db-f1-micro · GCS · Redis on VM · Let's Encrypt
+      </div>
+      <div class="tier-grid">
+        <div class="tier-pro">Very cheap</div>
+        <div class="tier-con">db-f1-micro: shared CPU, dev-grade only</div>
+        <div class="tier-pro">Sufficient for low volume</div>
+        <div class="tier-con">3–5 min cold start on first run of the day</div>
+        <div class="tier-pro">Full ownership of all data</div>
+        <div class="tier-con">No high availability — VM down = platform down</div>
+        <div class="tier-pro">Simple to set up and debug</div>
+        <div class="tier-con">Not suitable for external/paying users</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tier 2 -->
+  <div class="tier" style="border-color: var(--green);">
+    <div class="tier-header" style="background:var(--green-lt);">
+      <div>
+        <div class="tier-name">
+          Tier 2 — Small Team / Startup
+          <span class="recommended-badge">Recommended MVP</span>
+        </div>
+        <div class="tier-sub">Small QA team · 10–30 runs/day · Early customers</div>
+      </div>
+      <div class="tier-price">~$290<span class="tier-price-note">/mo</span></div>
+    </div>
+    <div class="tier-body">
+      <div style="font-size:12px;color:var(--ink-mute);margin-bottom:12px;">
+        n2-standard-8 (always-on) · db-g1-small · GCS · Redis on VM · nginx + Let's Encrypt
+      </div>
+      <div class="tier-grid">
+        <div class="tier-pro">Always-on — no cold start delays</div>
+        <div class="tier-con">Single point of failure (1 VM)</div>
+        <div class="tier-pro">db-g1-small handles small team load</div>
+        <div class="tier-con">1 emulator means queuing if multiple users submit simultaneously</div>
+        <div class="tier-pro">Simple single-VM docker-compose — easy to maintain</div>
+        <div class="tier-con">No auto-recovery from emulator crashes</div>
+        <div class="tier-pro">Scales to Tier 3 with VM resize — no code changes</div>
+        <div class="tier-con">Not suitable for SLA commitments</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tier 3 -->
+  <div class="tier">
+    <div class="tier-header">
+      <div>
+        <div class="tier-name">Tier 3 — Growing Team / 3 Emulators</div>
+        <div class="tier-sub">30–100 runs/day · Multiple QA engineers · Time-sensitive runs</div>
+      </div>
+      <div class="tier-price">~$614<span class="tier-price-note">/mo</span></div>
+    </div>
+    <div class="tier-body">
+      <div style="font-size:12px;color:var(--ink-mute);margin-bottom:12px;">
+        n2-standard-16 · db-n1-standard-1 · GCS · Redis on VM · nginx
+      </div>
+      <div class="tier-grid">
+        <div class="tier-pro">3× throughput — 100 cases in ~34 min</div>
+        <div class="tier-con">Still single VM — emulator crash affects all queued runs</div>
+        <div class="tier-pro">db-n1-standard-1 handles 50–100 concurrent connections</div>
+        <div class="tier-con">~$600/mo needs paying users to justify</div>
+        <div class="tier-pro">Queue position shown in UI</div>
+        <div class="tier-con">No automatic emulator watchdog (manual ADB reconnect on crash)</div>
+        <div class="tier-pro">Good balance of cost and performance</div>
+        <div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tier 4 -->
+  <div class="tier">
+    <div class="tier-header">
+      <div>
+        <div class="tier-name">Tier 4 — Production / 5 Emulators</div>
+        <div class="tier-sub">SaaS product · 100+ runs/day · Paying customers · Uptime matters</div>
+      </div>
+      <div class="tier-price">~$1,376<span class="tier-price-note">/mo</span></div>
+    </div>
+    <div class="tier-body">
+      <div style="font-size:12px;color:var(--ink-mute);margin-bottom:12px;">
+        n2-standard-32 · db-n1-standard-2 + HA · GCS · Memorystore Redis · GCP LB · SSL cert
+      </div>
+      <div class="tier-grid">
+        <div class="tier-pro">5 emulators — 100 cases in ~20 min</div>
+        <div class="tier-con">$1,376/mo requires real revenue</div>
+        <div class="tier-pro">HA database — auto-failover &lt;1 min</div>
+        <div class="tier-con">Still single execution VM</div>
+        <div class="tier-pro">Managed Redis — no memory pressure on execution VM</div>
+        <div class="tier-con">GCP LB adds managed SSL but higher ops surface</div>
+        <div class="tier-pro">Load balancer enables future multi-VM expansion</div>
+        <div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     ROBUSTNESS & RISK
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">11 · Robustness & Risk</div>
+  <h2>Risks, Mitigations & Known Constraints</h2>
+
+  <table>
+    <tr><th>Risk</th><th>Severity</th><th>Mitigation</th></tr>
+    <tr>
+      <td><strong>Emulator crash during test run</strong></td>
+      <td><span class="badge badge-amber">Medium</span></td>
+      <td>Redis device lease has a 5-minute TTL. If the emulator crashes, the lock auto-releases and the next queued run can proceed. A watchdog script restarts the emulator automatically (v1.1).</td>
+    </tr>
+    <tr>
+      <td><strong>App has emulator/root detection</strong></td>
+      <td><span class="badge badge-amber">Medium</span></td>
+      <td>Detected statically during APK upload and reported clearly. Execution is attempted; if the app refuses to run, the finding is reported. No bypass is attempted. Use debug builds to avoid this entirely.</td>
+    </tr>
+    <tr>
+      <td><strong>UI element not found (selector miss)</strong></td>
+      <td><span class="badge badge-blue">Low</span></td>
+      <td>3-layer self-healing chain: accessibility tree fuzzy match → OCR (Tesseract) → Vision LLM (last resort). Healed locators cached for 7 days — second run is free. Entire test suite does not abort on a single miss.</td>
+    </tr>
+    <tr>
+      <td><strong>Test case file is malformed</strong></td>
+      <td><span class="badge badge-blue">Low</span></td>
+      <td>Run stops at PARSE_FAILED before any emulator is touched. User sees exact error, fixes the file, and re-uploads. Zero compute wasted.</td>
+    </tr>
+    <tr>
+      <td><strong>ADB disconnects between runs</strong></td>
+      <td><span class="badge badge-blue">Low</span></td>
+      <td>Known quirk with Android emulator over TCP. Mitigated by a watchdog that re-runs `adb connect` before each test run. Documented in runbook.</td>
+    </tr>
+    <tr>
+      <td><strong>Gemini API unavailable</strong></td>
+      <td><span class="badge badge-blue">Low</span></td>
+      <td>Only affects plain English (.txt) test case uploads. All structured formats (Gherkin, YAML, JSON, CSV, Excel) work without any AI. Run fails gracefully with a clear error message.</td>
+    </tr>
+    <tr>
+      <td><strong>Single VM — no high availability</strong></td>
+      <td><span class="badge badge-amber">Medium</span></td>
+      <td>Acceptable at MVP scale. GCP VMs have 99.9% uptime SLA. Database is managed (Cloud SQL) and survives VM restarts. Add HA at Tier 4 when customer SLAs require it.</td>
+    </tr>
+    <tr>
+      <td><strong>AI generates wrong Maestro steps from NL</strong></td>
+      <td><span class="badge badge-blue">Low</span></td>
+      <td>Preview screen shows parsed test cases before execution. Engineer reviews and confirms. Self-heal handles minor mapping errors at runtime. Plain English files are the highest-risk input; structured formats are deterministic.</td>
+    </tr>
+    <tr>
+      <td><strong>Legal / IP exposure on APKs</strong></td>
+      <td><span class="badge badge-amber">Medium</span></td>
+      <td>Platform is for testing apps you own or are authorised to test. Ownership attestation gate added before external user access. APKs are sandboxed in isolated containers. Short retention (30 days).</td>
+    </tr>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     ROADMAP
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">12 · Roadmap</div>
+  <h2>Product Roadmap</h2>
+
+  <table>
+    <tr><th>Version</th><th>Scope</th><th>Emulators</th><th>Status</th></tr>
+    <tr>
+      <td><strong>v1.0 MVP</strong></td>
+      <td>
+        APK upload · Test case upload (6 formats) · Parse & validate · Maestro flow generation ·
+        Emulator execution · Live WebSocket stream · Screenshots + logs per step ·
+        Pass/Fail report (PDF + JSON) · Crash/ANR detection
+      </td>
+      <td>1</td>
+      <td><span class="badge badge-amber">Build Now</span></td>
+    </tr>
+    <tr>
+      <td><strong>v1.1</strong></td>
+      <td>
+        Optional static security scan (MobSF + aapt2) triggered on demand ·
+        Security findings card in report · Emulator watchdog auto-restart
+      </td>
+      <td>1</td>
+      <td><span class="badge badge-gray">After v1.0</span></td>
+    </tr>
+    <tr>
+      <td><strong>v1.2</strong></td>
+      <td>
+        Test case library (upload once, reuse across multiple runs) ·
+        Run history per test suite · Trend charts (pass rate over time)
+      </td>
+      <td>1</td>
+      <td><span class="badge badge-gray">After v1.1</span></td>
+    </tr>
+    <tr>
+      <td><strong>v1.3</strong></td>
+      <td>
+        2–3 parallel emulators · Queue position shown in UI ·
+        VM scale-to-zero (cost optimisation) · n2-standard-16 upgrade
+      </td>
+      <td>3</td>
+      <td><span class="badge badge-gray">After v1.2</span></td>
+    </tr>
+    <tr>
+      <td><strong>v2.0</strong></td>
+      <td>
+        iOS simulator support (.feature / .yaml test cases, xcrun simctl) ·
+        macOS worker node · Combined Android + iOS reporting
+      </td>
+      <td>3 (Android) + iOS</td>
+      <td><span class="badge badge-gray">Phase 3</span></td>
+    </tr>
+  </table>
+
+  <h3>What is explicitly out of scope</h3>
+  <table>
+    <tr><th>Not Building</th><th>Reason</th></tr>
+    <tr><td>AI test case generation / autonomous exploration</td><td>Platform is an executor, not a test designer. Users own test authorship.</td></tr>
+    <tr><td>Kubernetes / Terraform</td><td>Single VM docker-compose is sufficient and dramatically simpler to operate at this scale.</td></tr>
+    <tr><td>Multi-tenant auth / RBAC</td><td>Single-tenant internal MVP. Add when first external customer is confirmed.</td></tr>
+    <tr><td>Real device farm</td><td>Emulators cover 95% of use cases at 1% of the cost. Real devices in Phase 3.</td></tr>
+    <tr><td>Cert-pinning bypass / Frida instrumentation</td><td>Detect and report only. Bypass is legally sensitive and fragile.</td></tr>
+    <tr><td>Test case editor in UI</td><td>QA engineers use their own tools. Upload is the integration point.</td></tr>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     DEPLOYMENT OVERVIEW
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">13 · Deployment</div>
+  <h2>How We Go Live</h2>
+
+  <p>Full deployment from zero to production takes approximately <strong>2–3 hours</strong> of engineer time.</p>
+
+  <table>
+    <tr><th>#</th><th>Step</th><th>Tool</th><th>Time</th></tr>
+    <tr>
+      <td>1</td>
+      <td>Provision GCP VM (n2-standard-8, nested virtualisation enabled, 200 GB SSD)</td>
+      <td>GCP Console / gcloud CLI</td>
+      <td>~5 min</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Create Cloud SQL PostgreSQL 15 instance (db-g1-small, same region, private IP)</td>
+      <td>GCP Console</td>
+      <td>~5 min</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Create GCS bucket with lifecycle rules (30-day retention for APKs)</td>
+      <td>GCP Console</td>
+      <td>~5 min</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>SSH into VM, run startup script (installs Docker, KVM, Android SDK, runs DB migrations)</td>
+      <td>infra/gcp/startup.sh</td>
+      <td>~20 min</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Set environment variables (DB URL, GCS credentials, Gemini API key)</td>
+      <td>GCP Secret Manager</td>
+      <td>~10 min</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Configure domain A record → VM external IP. Install nginx + Let's Encrypt SSL.</td>
+      <td>nginx + certbot</td>
+      <td>~15 min</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Start all services via docker-compose.prod.yml</td>
+      <td>docker compose up -d</td>
+      <td>~5 min</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>Boot Android emulator, verify ADB connection, run smoke test</td>
+      <td>adb + platform UI</td>
+      <td>~10 min</td>
+    </tr>
+  </table>
+
+  <div class="callout callout-amber">
+    <p>
+      <strong>Critical requirement:</strong> The GCP VM must have nested virtualisation enabled at creation time.
+      This cannot be enabled after the VM is created. The n2 machine family supports this out of the box.
+      The startup script verifies KVM availability before proceeding.
+    </p>
+  </div>
+
+  <h3>Pre-launch Checklist</h3>
+  <table>
+    <tr><th>Check</th><th>Verified By</th></tr>
+    <tr><td>`kvm-ok` confirms nested virtualisation on VM</td><td>Startup script</td></tr>
+    <tr><td>Alembic migration applied to production DB</td><td>startup.sh</td></tr>
+    <tr><td>GCS bucket accessible with correct IAM service account</td><td>Gateway health check</td></tr>
+    <tr><td>Gemini API key valid and quota confirmed</td><td>Manual</td></tr>
+    <tr><td>SSL certificate active and auto-renewing</td><td>certbot status</td></tr>
+    <tr><td>All health endpoints green: gateway, workers</td><td>docker compose ps + /healthz</td></tr>
+    <tr><td>Smoke test: upload APK + .feature file → run reaches DONE → report downloads</td><td>Manual QA</td></tr>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     CONCLUSION
+═══════════════════════════════════════════════════════════ -->
+<div class="section page-break">
+  <div class="section-label">14 · Conclusion</div>
+  <h2>Summary & Approval Request</h2>
+
+  <div class="cards cards-2">
+    <div class="card">
+      <div class="card-label">What we're asking to build</div>
+      <p style="font-size:13px;margin-top:8px;color:var(--ink-soft);">
+        A self-hosted Android QA execution platform. QA engineers upload test cases in any format.
+        The platform runs them on an Android emulator, streams execution live, and delivers a
+        pass/fail report automatically.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-label">Why not buy instead of build</div>
+      <p style="font-size:13px;margin-top:8px;color:var(--ink-soft);">
+        Self-hosted saves $327–1,427/mo vs BrowserStack/Sauce Labs, gives full data ownership,
+        supports all 6 test formats natively, and is fully customisable for our exact workflow.
+        Break-even vs BrowserStack is Month 1.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout callout-green">
+    <p>
+      <strong>Recommended approval:</strong> Proceed with Tier 2 deployment (n2-standard-8 + Cloud SQL db-g1-small).
+      Monthly cost: ~$290/mo always-on, ~$73/mo with scale-to-zero.
+      This supports 1 emulator, up to 100 test cases per run, and is upgradeable to 3 emulators with a single VM resize — no architecture changes needed.
+    </p>
+  </div>
+
+  <h3>Decision Points for Leadership</h3>
+  <table>
+    <tr><th>Decision</th><th>Option A</th><th>Option B</th><th>Recommendation</th></tr>
+    <tr>
+      <td><strong>Initial emulator count</strong></td>
+      <td>1 emulator (~$73/mo)</td>
+      <td>3 emulators (~$128/mo)</td>
+      <td><span class="badge badge-green">Start with 1, scale when needed</span></td>
+    </tr>
+    <tr>
+      <td><strong>VM mode</strong></td>
+      <td>Always-on (~$290/mo)</td>
+      <td>Scale-to-zero (~$73/mo)</td>
+      <td><span class="badge badge-green">Scale-to-zero for MVP</span></td>
+    </tr>
+    <tr>
+      <td><strong>Database</strong></td>
+      <td>db-f1-micro ($7/mo, dev-grade)</td>
+      <td>db-g1-small ($14/mo, production)</td>
+      <td><span class="badge badge-green">db-g1-small</span></td>
+    </tr>
+    <tr>
+      <td><strong>iOS support timeline</strong></td>
+      <td>Include in v1.3</td>
+      <td>Defer to v2.0</td>
+      <td><span class="badge badge-amber">Leadership decision</span></td>
+    </tr>
+    <tr>
+      <td><strong>External user access</strong></td>
+      <td>Open after MVP</td>
+      <td>Internal only for 6 months</td>
+      <td><span class="badge badge-amber">Leadership decision</span></td>
+    </tr>
+  </table>
+</div>
+
+</div><!-- end .page -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════════════ -->
+<div class="doc-footer">
+  QA Execution Platform · Executive Proposal · June 2026 · Platform Engineering · Confidential
+</div>
+
+</body>
+</html>

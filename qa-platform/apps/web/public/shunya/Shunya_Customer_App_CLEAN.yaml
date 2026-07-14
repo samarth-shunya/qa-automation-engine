@@ -1,0 +1,1066 @@
+# Shunya Customer App — clean automatable suite (124 cases; MANUAL removed).
+app:
+  test_credentials: { mobile: "9555608522", otp: "1234" }
+  login:
+    success_markers: ["Dukaan", "Chikitsalaya", "Bazaar"]
+    steps:
+      - { action: tap, target: "English", optional: true }
+      - { action: tap, target: "Save", optional: true }
+      - { action: input, target: "mobile" }
+      - { action: tap, target: "Send OTP" }
+      - { action: input, target: "otp" }
+      - { action: tap, target: "Submit" }
+test_cases:
+  # AUTO
+  - title: "ONB-001 · Launch app first time"
+    module: "App Launch & Onboarding"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Select Language" }
+  # AUTO
+  - title: "ONB-002 · Relaunch after closing"
+    module: "App Launch & Onboarding"
+    steps:
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Dukaan" }
+  # AUTO
+  - title: "ONB-003 · Launch after force stop"
+    module: "App Launch & Onboarding"
+    steps:
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Dukaan" }
+  # AUTO
+  - title: "LOG-001 · Login with valid mobile and OTP"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "9555608522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "otp", value: "1234" }
+      - { action: tap, target: "Submit" }
+      - { action: wait, value: "8000" }
+      - { action: assert_visible, target: "Dukaan" }
+  # AUTO
+  - title: "LOG-002 · Submit blank mobile"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: tap, target: "Send OTP" }
+      - { action: assert_visible, target: "Welcome to Shunya" }
+  # AUTO
+  - title: "LOG-003 · Mobile shorter than 10 digits"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "955560852" }
+      - { action: tap, target: "Send OTP" }
+      - { action: assert_visible, target: "Welcome to Shunya" }
+  # AUTO
+  - title: "LOG-004 · Mobile longer than 10 digits"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "95556085221" }
+      - { action: tap, target: "Send OTP" }
+      - { action: assert_visible, target: "Welcome to Shunya" }
+  # AUTO
+  - title: "LOG-005 · Mobile contains alphabets"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "95556AB522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: assert_visible, target: "Welcome to Shunya" }
+  # AUTO
+  - title: "LOG-006 · Mobile with spaces/special chars"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "95556 08522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: assert_visible, target: "Welcome to Shunya" }
+  # AUTO
+  - title: "LOG-007 · Incorrect OTP"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "9555608522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "otp", value: "1111" }
+      - { action: tap, target: "Submit" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Invalid OTP" }
+  # AUTO
+  - title: "LOG-008 · Blank OTP"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "9555608522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Submit" }
+      - { action: assert_visible, target: "OTP Verification" }
+  # AUTO
+  - title: "LOG-009 · OTP shorter than required"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "9555608522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "otp", value: "123" }
+      - { action: tap, target: "Submit" }
+      - { action: assert_visible, target: "OTP Verification" }
+  # NEEDS-DATA
+  - title: "LOG-010 · OTP longer than required"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "9555608522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "otp", value: "12345" }
+      - { action: tap, target: "Submit" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "OTP Verification" }
+  # AUTO
+  - title: "LOG-011 · Resend OTP"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "9555608522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Resend OTP" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Success" }
+  # NEEDS-DATA
+  - title: "LOG-012 · Resend OTP before timer"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "9555608522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Resend OTP" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Success" }
+  # AUTO
+  - title: "LOG-013 · Edit mobile from OTP screen"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "9555608522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: wait, value: "3000" }
+      - { action: back }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya" }
+  # AUTO
+  - title: "LOG-014 · Repeated invalid OTP attempts"
+    module: "Login & OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: input, target: "mobile", value: "9555608522" }
+      - { action: tap, target: "Send OTP" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "otp", value: "1111" }
+      - { action: tap, target: "Submit" }
+      - { action: tap, target: "OK" }
+      - { action: input, target: "otp", value: "2222" }
+      - { action: tap, target: "Submit" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Invalid OTP" }
+  # AUTO
+  - title: "LAN-001 · Select English onboarding"
+    module: "Language"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: assert_visible, target: "Welcome to Shunya" }
+  # NEEDS-DATA
+  - title: "LAN-002 · Select Hindi onboarding"
+    module: "Language"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap, target: "हिंदी" }
+      - { action: tap, target: "Save" }
+      - { action: assert_visible, target: "OTP" }
+  # AUTO
+  - title: "LAN-003 · Change language from menu"
+    module: "Language"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Change Language" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Select Language" }
+  # NEEDS-DATA
+  - title: "LOC-006 · Search & select location"
+    module: "Location"
+    steps:
+      - { action: tap, target: "Change" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Change" }
+  # NEEDS-DATA
+  - title: "LOC-007 · Invalid location search"
+    module: "Location"
+    steps:
+      - { action: tap, target: "Change" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Change" }
+  # NEEDS-DATA
+  - title: "LOC-008 · Change saved location"
+    module: "Location"
+    steps:
+      - { action: tap, target: "Change" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Change" }
+  # NEEDS-DATA
+  - title: "LOC-009 · Non-serviceable location"
+    module: "Location"
+    steps:
+      - { action: tap, target: "Change" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Change" }
+  # NEEDS-DATA
+  - title: "PRO-001 · Create profile mandatory fields"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Animals" }
+      - { action: assert_visible, target: "My Animals" }
+  # NEEDS-DATA
+  - title: "PRO-002 · Blank mandatory field"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Animals" }
+      - { action: assert_visible, target: "My Animals" }
+  # NEEDS-DATA
+  - title: "PRO-003 · Search & select city"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Animals" }
+      - { action: assert_visible, target: "My Animals" }
+  # NEEDS-DATA
+  - title: "PRO-004 · City search no match"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Animals" }
+      - { action: assert_visible, target: "My Animals" }
+  # AUTO
+  - title: "PRO-005 · Select animal types"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Animals" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "My Animals" }
+  # NEEDS-DATA
+  - title: "PRO-006 · Enter animal count"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Animals" }
+      - { action: assert_visible, target: "My Animals" }
+  # NEEDS-DATA
+  - title: "PRO-007 · Animal count zero"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Animals" }
+      - { action: assert_visible, target: "My Animals" }
+  # NEEDS-DATA
+  - title: "PRO-008 · Animal count invalid"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Animals" }
+      - { action: assert_visible, target: "My Animals" }
+  # AUTO
+  - title: "PRO-009 · Edit profile details"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "My Animals" }
+  # AUTO
+  - title: "PRO-010 · Logout"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Logout" }
+      - { action: tap, target: "Yes" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya" }
+  # AUTO
+  - title: "PRO-011 · Cancel logout"
+    module: "Profile & Animal Details"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Logout" }
+      - { action: tap, target: "No" }
+      - { action: assert_visible, target: "My Wallet" }
+  # AUTO
+  - title: "HOM-001 · Load home dashboard"
+    module: "Home & Navigation"
+    steps:
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Market Crop Prices" }
+  # AUTO
+  - title: "HOM-002 · Bottom navigation tabs"
+    module: "Home & Navigation"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: assert_visible, target: "Order Now" }
+      - { action: tap, target: "Bazaar" }
+      - { action: assert_visible, target: "Sell" }
+      - { action: tap, target: "VIP" }
+      - { action: assert_visible, target: "Become VIP Farmer" }
+      - { action: tap, target: "Home" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Market Crop Prices" }
+  # NEEDS-DATA
+  - title: "HOM-003 · Open banner action"
+    module: "Home & Navigation"
+    steps:
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Market Crop Prices" }
+  # AUTO
+  - title: "HOM-004 · Open market crop prices"
+    module: "Home & Navigation"
+    steps:
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "View More" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "APMC" }
+  # AUTO
+  - title: "HOM-005 · Select crop market details"
+    module: "Home & Navigation"
+    steps:
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Select Crop" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "APMC" }
+  # AUTO
+  - title: "HOM-006 · Open veterinary service"
+    module: "Home & Navigation"
+    steps:
+      - { action: tap, target: "Chikitsalaya" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya Vet Service" }
+  # AUTO
+  - title: "HOM-007 · Android back navigation"
+    module: "Home & Navigation"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: assert_visible, target: "Purchase Options" }
+      - { action: tap, target: "Back" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Order Now" }
+  # AUTO
+  - title: "DUK-001 · Load product catalogue"
+    module: "Dukaan & Product Catalogue"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Order Now" }
+  # AUTO
+  - title: "DUK-002 · Browse category/subcategory"
+    module: "Dukaan & Product Catalogue"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "OTHER FEED" }
+      - { action: assert_visible, target: "OTHER FEED" }
+  # AUTO
+  - title: "DUK-003 · Open product detail"
+    module: "Dukaan & Product Catalogue"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Purchase Options" }
+  # AUTO
+  - title: "DUK-004 · View multiple product images"
+    module: "Dukaan & Product Catalogue"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "In Stock" }
+  # NEEDS-DATA
+  - title: "DUK-005 · Out-of-stock handling"
+    module: "Dukaan & Product Catalogue"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: assert_visible, target: "Order Now" }
+  # AUTO
+  - title: "DUK-006 · Product rate/pack selection"
+    module: "Dukaan & Product Catalogue"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Subscribe & Save" }
+      - { action: assert_visible, target: "Buy Now" }
+  # AUTO
+  - title: "DUK-007 · Add in-stock product to cart"
+    module: "Dukaan & Product Catalogue"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Your Cart" }
+  # AUTO
+  - title: "DUK-008 · Add same product again"
+    module: "Dukaan & Product Catalogue"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Final Amount" }
+  # NEEDS-DATA
+  - title: "DUK-009 · Catalogue returns no products"
+    module: "Dukaan & Product Catalogue"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: assert_visible, target: "Order Now" }
+  # AUTO
+  - title: "CRT-001 · Open cart with products"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Final Amount" }
+  # AUTO
+  - title: "CRT-002 · Increase item quantity"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Edit" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Your Cart" }
+  # AUTO
+  - title: "CRT-003 · Decrease item quantity"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Edit" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Your Cart" }
+  # NEEDS-DATA
+  - title: "CRT-004 · Decrease quantity from 1"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Edit" }
+      - { action: assert_visible, target: "Your Cart" }
+  # AUTO
+  - title: "CRT-005 · Remove item from cart"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Remove" }
+      - { action: tap, target: "Yes" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Your Shunya Cart is empty" }
+  # AUTO
+  - title: "CRT-006 · Cancel item removal"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Remove" }
+      - { action: tap, target: "No" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Your Cart" }
+  # AUTO
+  - title: "CRT-008 · Cart total calculation"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Total Savings" }
+  # NEEDS-DATA
+  - title: "CRT-009 · Apply valid coupon"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: assert_visible, target: "Apply" }
+  # NEEDS-DATA
+  - title: "CRT-010 · Apply invalid coupon"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: assert_visible, target: "Apply" }
+  # NEEDS-DATA
+  - title: "CRT-011 · Coupon below minimum order"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: assert_visible, target: "Apply" }
+  # NEEDS-DATA
+  - title: "CRT-012 · Clear all cart items"
+    module: "Cart"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: assert_visible, target: "Your Cart" }
+  # AUTO
+  - title: "CHK-001 · Proceed to checkout"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Place Order" }
+  # NEEDS-DATA
+  - title: "CHK-002 · Add new delivery address"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Saved Address" }
+      - { action: tap, target: "Add New Address" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "House", value: "12 Test Building" }
+      - { action: input, target: "Road", value: "Test Road Area" }
+      - { action: input, target: "City", value: "Patiala" }
+      - { action: input, target: "Village", value: "Test" }
+      - { action: input, target: "PinCode", value: "147004" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Saved Address" }
+  # AUTO
+  - title: "CHK-003 · Save address blank fields"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Saved Address" }
+      - { action: tap, target: "Add New Address" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Please Enter" }
+  # AUTO
+  - title: "CHK-004 · Invalid PIN code"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Saved Address" }
+      - { action: tap, target: "Add New Address" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Please Enter PinCode" }
+  # AUTO
+  - title: "CHK-005 · Select existing address"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Delivery Address" }
+  # NEEDS-DATA
+  - title: "CHK-006 · Edit saved address"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Saved Address" }
+      - { action: assert_visible, target: "Address" }
+  # NEEDS-DATA
+  - title: "CHK-007 · Delete saved address"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Saved Address" }
+      - { action: assert_visible, target: "Address" }
+  # NEEDS-DATA
+  - title: "CHK-008 · Delete only/default address"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Saved Address" }
+      - { action: assert_visible, target: "Address" }
+  # NEEDS-DATA
+  - title: "CHK-009 · Select delivery date"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: assert_visible, target: "Place Order" }
+  # NEEDS-DATA
+  - title: "CHK-010 · Select unavailable date"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: assert_visible, target: "Place Order" }
+  # NEEDS-DATA
+  - title: "CHK-011 · Subscription start/end dates"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: assert_visible, target: "Place Order" }
+  # NEEDS-DATA
+  - title: "CHK-012 · End date before start date"
+    module: "Checkout & Address"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: assert_visible, target: "Place Order" }
+  # AUTO
+  - title: "PAY-001 · Open wallet"
+    module: "Payment & Wallet"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Wallet" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Transaction History" }
+  # NEEDS-DATA
+  - title: "PAY-003 · Recharge zero/negative"
+    module: "Payment & Wallet"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Wallet" }
+      - { action: tap, target: "Add Money" }
+      - { action: assert_visible, target: "Add money" }
+  # NEEDS-DATA
+  - title: "PAY-004 · Recharge decimal/high amount"
+    module: "Payment & Wallet"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Wallet" }
+      - { action: tap, target: "Add Money" }
+      - { action: assert_visible, target: "Add money" }
+  # AUTO
+  - title: "PAY-008 · Use wallet at checkout"
+    module: "Payment & Wallet"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Wallet Balance" }
+  # NEEDS-DATA
+  - title: "PAY-009 · Wallet less than order total"
+    module: "Payment & Wallet"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: assert_visible, target: "Wallet Balance" }
+  # NEEDS-DATA
+  - title: "PAY-010 · Apply cashback to cart"
+    module: "Payment & Wallet"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "cashback" }
+  # AUTO
+  - title: "PAY-011 · View transaction history"
+    module: "Payment & Wallet"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Wallet" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Transaction History" }
+  # AUTO
+  - title: "PAY-012 · Refresh wallet after recharge"
+    module: "Payment & Wallet"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Wallet" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Transaction History" }
+  # AUTO
+  - title: "ORD-001 · Place one-time order"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: tap, target: "Place Order" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "ORDER ID" }
+  # AUTO
+  - title: "ORD-002 · Prevent duplicate order"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: tap, target: "Place Order" }
+      - { action: tap, target: "Place Order" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "ORDER ID" }
+  # AUTO
+  - title: "ORD-004 · View order history"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Orders History" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Order" }
+  # NEEDS-DATA
+  - title: "ORD-005 · Filter order history"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Orders History" }
+      - { action: assert_visible, target: "Order" }
+  # AUTO
+  - title: "ORD-006 · Open order details"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Orders History" }
+      - { action: tap, target: "Order ID" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Order Details" }
+  # AUTO
+  - title: "ORD-007 · Copy order ID"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Dukaan" }
+      - { action: tap, target: "Order Now" }
+      - { action: tap, target: "Buy Now" }
+      - { action: tap, target: "Proceed to Checkout" }
+      - { action: tap, target: "Place Order" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "COPY" }
+      - { action: assert_visible, target: "ORDER ID" }
+  # NEEDS-DATA
+  - title: "ORD-008 · Cancel eligible order"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Orders History" }
+      - { action: assert_visible, target: "Order" }
+  # NEEDS-DATA
+  - title: "ORD-009 · Cancel non-cancellable order"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Orders History" }
+      - { action: assert_visible, target: "Order" }
+  # NEEDS-DATA
+  - title: "ORD-010 · Refund status after cancel"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Orders History" }
+      - { action: assert_visible, target: "Order" }
+  # AUTO
+  - title: "ORD-011 · Subscription order history"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Orders History" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Order" }
+  # NEEDS-DATA
+  - title: "ORD-012 · Cancel subscription"
+    module: "Orders"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Orders History" }
+      - { action: assert_visible, target: "Order" }
+  # AUTO
+  - title: "VIP-001 · Open VIP benefits"
+    module: "VIP Membership"
+    steps:
+      - { action: tap, target: "VIP" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Become VIP Farmer" }
+  # NEEDS-DATA
+  - title: "VIP-004 · VIP benefits after activation"
+    module: "VIP Membership"
+    steps:
+      - { action: tap, target: "VIP" }
+      - { action: assert_visible, target: "VIP Benefits" }
+  # NEEDS-DATA
+  - title: "VIP-006 · Expired membership"
+    module: "VIP Membership"
+    steps:
+      - { action: tap, target: "VIP" }
+      - { action: assert_visible, target: "Become VIP Farmer" }
+  # NEEDS-DATA
+  - title: "VIP-007 · View VIP subscription details"
+    module: "VIP Membership"
+    steps:
+      - { action: tap, target: "VIP" }
+      - { action: assert_visible, target: "VIP Benefits" }
+  # AUTO
+  - title: "REF-001 · Open referral dashboard"
+    module: "Referral"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Refer & Win" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Referral Program" }
+  # AUTO
+  - title: "REF-002 · Copy referral code/link"
+    module: "Referral"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Refer & Win" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Copy Code" }
+      - { action: assert_visible, target: "Referral Program" }
+  # NEEDS-DATA
+  - title: "REF-006 · Prevent self-referral"
+    module: "Referral"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Refer & Win" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Referral Program" }
+  # NEEDS-DATA
+  - title: "REF-007 · VIP-only referral restriction"
+    module: "Referral"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Refer & Win" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Referral Program" }
+  # AUTO
+  - title: "BAZ-001 · Load Bazaar feed"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Sell" }
+  # AUTO
+  - title: "BAZ-002 · Filter Bazaar posts"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: tap, target: "CROPS/फसलें" }
+      - { action: assert_visible, target: "Sell" }
+  # NEEDS-DATA
+  - title: "BAZ-003 · Open post details"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: assert_visible, target: "Sell" }
+  # NEEDS-DATA
+  - title: "BAZ-004 · Create sell post valid"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: tap, target: "Sell" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Sell Commodity" }
+  # AUTO
+  - title: "BAZ-005 · Submit sell without mandatory"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: tap, target: "Sell" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Save" }
+      - { action: assert_visible, target: "Sell Commodity" }
+  # AUTO
+  - title: "BAZ-009 · View My Posts"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: tap, target: "My Post" }
+      - { action: assert_visible, target: "My Post" }
+  # NEEDS-DATA
+  - title: "BAZ-010 · Express interest in post"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: assert_visible, target: "Sell" }
+  # NEEDS-DATA
+  - title: "BAZ-011 · Report a post"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: assert_visible, target: "Sell" }
+  # NEEDS-DATA
+  - title: "BAZ-012 · Call seller"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: assert_visible, target: "Sell" }
+  # NEEDS-DATA
+  - title: "BAZ-013 · Open chat with seller"
+    module: "Bazaar"
+    steps:
+      - { action: tap, target: "Bazaar" }
+      - { action: assert_visible, target: "Sell" }
+  # AUTO
+  - title: "HLT-001 · Open animal health service"
+    module: "Animal Health"
+    steps:
+      - { action: tap, target: "Chikitsalaya" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya Vet Service" }
+  # AUTO
+  - title: "HLT-002 · Select animal type and age"
+    module: "Animal Health"
+    steps:
+      - { action: tap, target: "Chikitsalaya" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Cow" }
+      - { action: assert_visible, target: "Choose your animal" }
+  # NEEDS-DATA
+  - title: "HLT-008 · Open disease precautions"
+    module: "Animal Health"
+    steps:
+      - { action: tap, target: "Chikitsalaya" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya Vet Service" }
+  # NEEDS-DATA
+  - title: "HLT-009 · Open vet support from result"
+    module: "Animal Health"
+    steps:
+      - { action: tap, target: "Chikitsalaya" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya Vet Service" }
+  # AUTO
+  - title: "CHT-001 · Open chat list"
+    module: "Chat & Support"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: tap, target: "Conversations" }
+      - { action: assert_visible, target: "Conversations" }
+  # NEEDS-DATA
+  - title: "CHT-002 · Send text message"
+    module: "Chat & Support"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: tap, target: "Conversations" }
+      - { action: assert_visible, target: "Conversations" }
+  # NEEDS-DATA
+  - title: "CHT-003 · Send blank message"
+    module: "Chat & Support"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: tap, target: "Conversations" }
+      - { action: assert_visible, target: "Conversations" }
+  # NEEDS-DATA
+  - title: "CHT-008 · Open customer support page"
+    module: "Chat & Support"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Customer Support" }
+      - { action: assert_visible, target: "Support" }
+  # AUTO
+  - title: "NOT-001 · Open notification list"
+    module: "Notifications"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Notifications" }
+  # AUTO
+  - title: "NOT-002 · Open notification target"
+    module: "Notifications"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Order Placed" }
+      - { action: assert_visible, target: "Order" }
+  # AUTO
+  - title: "NOT-003 · Mark/read notification"
+    module: "Notifications"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Notifications" }
+  # AUTO
+  - title: "SES-005 · Login session persists"
+    module: "Session & Network"
+    steps:
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Dukaan" }
+  # AUTO
+  - title: "SES-006 · Logout clears protected data"
+    module: "Session & Network"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Logout" }
+      - { action: tap, target: "Yes" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya" }

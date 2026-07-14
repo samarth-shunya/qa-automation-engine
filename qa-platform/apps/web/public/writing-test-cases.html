@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Writing test cases that just run · QA Engine</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0b0b12; color: #c8c8d8;
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 48px 20px 96px; }
+  h1 { color: #fff; font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h2 { color: #fff; font-size: 19px; margin: 40px 0 12px; letter-spacing: -0.01em; }
+  h3 { color: #fff; font-size: 15px; margin: 22px 0 6px; }
+  p, li { color: #b8b8cc; }
+  a { color: #818cf8; text-decoration: none; }
+  a:hover { color: #a5b4fc; }
+  b, strong { color: #fff; font-weight: 600; }
+  .lead { color: #8888aa; font-size: 15px; }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  code { color: #cdd0e0; background: #14141c; border: 1px solid #23232e; border-radius: 5px; padding: 1px 5px; font-size: 12.5px; }
+  pre { background: #12121a; border: 1px solid #2a2a38; border-radius: 12px; padding: 16px; overflow: auto; font-size: 12.5px; line-height: 1.6; color: #b8b8cc; }
+  .rule { border: 1px solid rgba(245,158,11,0.3); background: rgba(245,158,11,0.06); border-radius: 12px; padding: 16px 18px; margin: 18px 0; }
+  .rule .k { color: #fbbf24; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13.5px; }
+  th, td { border: 1px solid #23232e; padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { color: #fff; background: #14141c; font-weight: 600; }
+  .ok { color: #34d399; } .bad { color: #fb7185; }
+  ul { padding-left: 20px; } li { margin: 6px 0; }
+  .promptbox { position: relative; }
+  .copy { position: absolute; top: 12px; right: 12px; cursor: pointer;
+    border: 1px solid #2a2a38; background: #1a1a23; color: #fff; border-radius: 8px;
+    padding: 6px 10px; font-size: 12px; }
+  .copy:hover { border-color: rgba(99,102,241,0.6); }
+  .copy.done { color: #34d399; border-color: rgba(52,211,153,0.5); }
+  .muted { color: #7a7a92; font-size: 13px; }
+  hr { border: none; border-top: 1px solid #1e1e28; margin: 40px 0; }
+  .back { display: inline-block; margin-bottom: 20px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← Back to upload</a>
+  <h1>Writing test cases that just run</h1>
+  <p class="lead">The engine finds buttons and judges pass/fail entirely from your test file — no
+  per-test calibration, no hardcoding. The only one-time setup per app is a <b>login recipe</b>
+  (a test account + how to sign in).</p>
+
+  <p>Two ways to author, both covered here:</p>
+  <ul>
+    <li><b>QA engineers</b> — write the file directly using the format below.</li>
+    <li><b>Anyone with the app</b> — screenshot the screens and paste the
+      <a href="#ai">AI prompt</a> into a vision AI (Claude, ChatGPT, Gemini). It writes the file for
+      you, grounded in your screenshots.</li>
+  </ul>
+
+  <h2>The one rule that matters</h2>
+  <div class="rule">
+    <span class="k">Every <code>target</code> and every Expected must be REAL text that appears on the
+    screen</span> — a button label, a tab name, a heading — <b>not a description of the action or
+    outcome.</b> That single rule is the difference between 0% and 100% pass rate: the engine matches
+    your text against the on-screen labels, and QA prose never appears on screen.
+  </div>
+  <table>
+    <tr><th>✅ Do this (real on-screen text)</th><th>❌ Not this (prose)</th></tr>
+    <tr><td class="mono ok">tap "Dukaan"</td><td class="bad">"navigate to the shop tab"</td></tr>
+    <tr><td class="mono ok">tap "Order Now"</td><td class="bad">"select a product to buy"</td></tr>
+    <tr><td class="mono ok">assert_visible "Welcome to Shunya Vet Service"</td><td class="bad">"the vet screen is displayed"</td></tr>
+    <tr><td class="mono ok">assert_visible "Invalid OTP"</td><td class="bad">"an error should appear"</td></tr>
+  </table>
+  <p>The <b>Expected result is the pass/fail check</b> — make it an on-screen phrase that appears
+  <b>only when the test passes</b>.</p>
+
+  <h2>The format</h2>
+  <p>Any of these upload: <b>yaml, json, xlsx, csv, gherkin</b>. YAML is the clearest — a complete
+  example:</p>
+  <pre>app:
+  test_credentials: { mobile: "9555608522", otp: "1234" }   # your app's test account
+  login:
+    success_markers: ["Dukaan", "Chikitsalaya"]   # on-screen text that means "logged in"
+    steps:                                          # how to sign in, using real labels
+      - { action: tap,   target: "English", optional: true }   # optional = skip if absent
+      - { action: tap,   target: "Save",    optional: true }
+      - { action: input, target: "mobile" }         # value auto-filled from test_credentials
+      - { action: tap,   target: "Send OTP" }
+      - { action: input, target: "otp" }
+
+test_cases:
+  # A normal test — runs already logged in, then does its steps.
+  - title: "Open the Dukaan product catalogue"
+    module: "Dukaan &amp; Product Catalogue"
+    steps:
+      - { action: tap,            target: "Dukaan" }
+      - { action: assert_visible, target: "Order Now" }   # real on-screen text = the oracle
+
+  # A test that must start LOGGED OUT (e.g. a login-screen check): mode: fresh.
+  - title: "Incorrect OTP is rejected"
+    module: "Login &amp; OTP"
+    login_state: { mode: fresh }
+    steps:
+      - { action: tap,            target: "English", optional: true }
+      - { action: input,          target: "mobile", value: "9555608522" }
+      - { action: tap,            target: "Send OTP" }
+      - { action: input,          target: "otp", value: "0000" }   # wrong OTP
+      - { action: assert_visible, target: "Invalid OTP" }
+
+  # Content that loads a beat after navigation? Wait, then assert.
+  - title: "Home shows my subscription"
+    steps:
+      - { action: wait,           value: "3000" }     # ms
+      - { action: assert_visible, target: "My Subscription" }</pre>
+
+  <h3>The login recipe (once per app)</h3>
+  <ul>
+    <li><code>steps</code> — how to sign in, using real on-screen labels.</li>
+    <li><code>success_markers</code> — on-screen text present <b>only when logged in</b> (e.g. a home
+      tab the login screen doesn't have).</li>
+    <li><code>test_credentials</code> — a test account. <code>input</code> steps targeting
+      <code>mobile</code>/<code>otp</code> auto-fill from it.</li>
+  </ul>
+  <h3><code>login_state</code> (per test)</h3>
+  <ul>
+    <li><b>(omit)</b> / <code>auto</code> — default; the test runs already logged in.</li>
+    <li><code>fresh</code> — start logged out; use for login/signup-screen tests.</li>
+    <li><code>current</code> — run as-is, no restart (e.g. a "log out" feature test).</li>
+  </ul>
+  <h3>Step actions</h3>
+  <table>
+    <tr><th>action</th><th>meaning</th></tr>
+    <tr><td class="mono">tap</td><td>tap the element whose label matches <code>target</code></td></tr>
+    <tr><td class="mono">input</td><td>type <code>value</code> into the field for <code>target</code> (omit value to auto-fill from credentials)</td></tr>
+    <tr><td class="mono">assert_visible</td><td>the pass/fail check — <code>target</code> text must be on screen</td></tr>
+    <tr><td class="mono">wait</td><td>pause <code>value</code> ms (for content that loads after navigation)</td></tr>
+    <tr><td class="mono">back / scroll / swipe</td><td>device back / scroll / swipe</td></tr>
+  </table>
+
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>Prose instead of real text</b> — the #1 cause. Use the actual heading/button.</li>
+    <li><b>Guessing labels</b> — if you didn't see it on the screen, don't write it.</li>
+    <li><b>No wait for slow content</b> — add a <code>wait</code> before asserting on it.</li>
+    <li><b>Login-screen test without <code>login_state: fresh</code></b> — it would run logged in.</li>
+  </ul>
+
+  <hr />
+  <h2 id="ai">Generate test cases from screenshots with AI</h2>
+  <p>Screenshot the app screens you want to test, paste this prompt into a vision AI
+  (<b>Claude, ChatGPT, Gemini</b>), attach the screenshots, fill in the two blanks, and save the
+  result as a <code>.yaml</code> file to upload. Because the AI can only use text it sees in your
+  screenshots, the output stays grounded — real labels, real Expected.</p>
+  <div class="promptbox">
+    <button class="copy" id="copyBtn" onclick="copyPrompt()">Copy prompt</button>
+    <pre id="prompt">You are a QA test-case author for a mobile-app test-automation platform. I will give you screenshots of an app and describe what I want to test. Produce test cases in the EXACT YAML format shown below.
+
+NON-NEGOTIABLE RULES:
+1. Every target (for tap/input) and every assert_visible MUST be text ACTUALLY VISIBLE in the screenshots I attach — a button label, tab name, or heading. Copy it exactly. NEVER invent a label or use a description like "the cart screen".
+2. Each test's Expected result = an assert_visible step whose target is on-screen text that appears ONLY when the test passes.
+3. Use only these actions: tap, input, assert_visible, wait (value in ms), back, scroll, swipe.
+4. If content loads a moment after a tap, add a wait step (e.g. value: "3000") before asserting.
+5. If a test must run on the login/signup screen, add login_state: { mode: fresh } and write the steps to reach that screen from a fresh start.
+6. Group each test under a short module: name. Output ONLY valid YAML.
+
+FORMAT:
+app:
+  test_credentials: { mobile: "&lt;MY_TEST_PHONE&gt;", otp: "&lt;MY_TEST_OTP&gt;" }
+  login:
+    success_markers: ["&lt;on-screen text that means logged in&gt;"]
+    steps:
+      - { action: tap,   target: "&lt;label&gt;", optional: true }
+      - { action: input, target: "mobile" }
+      - { action: tap,   target: "&lt;Send OTP-style button&gt;" }
+      - { action: input, target: "otp" }
+test_cases:
+  - title: "&lt;what the test checks&gt;"
+    module: "&lt;feature group&gt;"
+    steps:
+      - { action: tap,            target: "&lt;real button label&gt;" }
+      - { action: assert_visible, target: "&lt;real on-screen text that proves it worked&gt;" }
+
+MY TEST ACCOUNT: phone = ____ , otp = ____
+WHAT I WANT TO TEST: ____
+(screenshots attached)</pre>
+  </div>
+  <p class="muted">Paste the AI's YAML into a <code>.yaml</code> file, upload it with your APK, and
+  run. If a test fails, check that its <code>target</code>/Expected text really is on that screen —
+  that's almost always the fix.</p>
+</div>
+<script>
+  function copyPrompt() {
+    var text = document.getElementById('prompt').innerText;
+    var btn = document.getElementById('copyBtn');
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = 'Copied ✓'; btn.classList.add('done');
+      setTimeout(function () { btn.textContent = 'Copy prompt'; btn.classList.remove('done'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "_comment": "QA Automation Engine test case template (JSON). Each item in test_cases is one test case. Steps are plain English. Replace button/field/screen names with the exact text your app shows. Priority can be a word (Critical/High/Medium/Low) or a number 1-4. 'module' groups related tests.",
+  "test_cases": [
+    {
+      "title": "App launches to the home screen",
+      "module": "Smoke",
+      "priority": "High",
+      "steps": [
+        "Open the app",
+        "See Home screen"
+      ]
+    },
+    {
+      "title": "Log in with a mobile number and OTP",
+      "module": "Login",
+      "priority": "Critical",
+      "steps": [
+        "Open the app",
+        "Tap Login",
+        "Enter mobile number",
+        "Tap Send OTP",
+        "Enter OTP",
+        "Tap Verify",
+        "See Home screen"
+      ]
+    },
+    {
+      "title": "Search for a product",
+      "module": "Shopping",
+      "priority": "Medium",
+      "steps": [
+        "Tap Search",
+        "Enter search term",
+        "See search results"
+      ]
+    },
+    {
+      "title": "Add a product to the cart",
+      "module": "Shopping",
+      "priority": "High",
+      "steps": [
+        "Tap first product",
+        "Tap Add to Cart",
+        "See item added to cart"
+      ]
+    }
+  ]
+}

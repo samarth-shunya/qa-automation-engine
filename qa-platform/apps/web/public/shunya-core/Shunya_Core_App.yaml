@@ -1,0 +1,1589 @@
+# Shunya Core (live.shunya.core.sit) — full workspace app test suite (183 cases). automation: AUTO | NEEDS-DATA | MANUAL.
+app:
+  test_credentials: { id: "9555608522", password: "a", country: "India" }
+  login:
+    success_markers: ["Attendance", "Retail Mitra", "Punch In"]
+    steps:
+      - { action: tap, target: "English", optional: true }
+      - { action: tap, target: "Save", optional: true }
+      - { action: input, target: "Enter your ID" }
+      - { action: input, target: "Enter your password" }
+      - { action: tap, target: "Sign In" }
+test_cases:
+  # AUTO
+  - title: "ONB-001 · Launch app first time -> language screen"
+    module: "App Launch & Onboarding"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Select Language" }
+  # AUTO
+  - title: "ONB-002 · Language saved -> login screen"
+    module: "App Launch & Onboarding"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya Core" }
+  # AUTO
+  - title: "ONB-003 · Relaunch while logged in -> home dashboard"
+    module: "App Launch & Onboarding"
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Attendance" }
+  # NEEDS-DATA
+  - title: "ONB-004 · Splash 'Connecting to Shunya Operations' on slow network"
+    module: "App Launch & Onboarding"
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Connecting to Shunya Operations" }
+  # AUTO
+  - title: "LAN-001 · Select English onboarding"
+    module: "Language"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya Core" }
+  # NEEDS-DATA
+  - title: "LAN-002 · Select Hindi onboarding (Hindi heading not grounded)"
+    module: "Language"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "हिंदी" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome" }
+  # AUTO
+  - title: "LAN-003 · Change language from drawer"
+    module: "Language"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Language" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Select Language" }
+  # AUTO
+  - title: "LOG-001 · Valid login (username + password)"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "Enter your ID", value: "9555608522" }
+      - { action: input, target: "Enter your password", value: "a" }
+      - { action: tap, target: "Sign In" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Attendance" }
+  # AUTO
+  - title: "LOG-002 · Sign In with both fields blank"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Sign In" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Please enter your username" }
+  # AUTO
+  - title: "LOG-003 · Blank password validation"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Sign In" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Please enter your password" }
+  # AUTO
+  - title: "LOG-004 · ID filled, password blank"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "Enter your ID", value: "9555608522" }
+      - { action: tap, target: "Sign In" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Please enter your password" }
+  # AUTO
+  - title: "LOG-005 · Password filled, ID blank"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "Enter your password", value: "a" }
+      - { action: tap, target: "Sign In" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Please enter your username" }
+  # NEEDS-DATA
+  - title: "LOG-006 · Invalid credentials (error text pending capture)"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "Enter your ID", value: "0000000000" }
+      - { action: input, target: "Enter your password", value: "wrongpass" }
+      - { action: tap, target: "Sign In" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Invalid" }
+  # AUTO
+  - title: "LOG-007 · Open Country dropdown"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Country" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "India" }
+  # NEEDS-DATA
+  - title: "LOG-008 · Password show/hide toggle (visual)"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: input, target: "Enter your password", value: "a" }
+      - { action: tap, target: "visibility" }
+      - { action: assert_visible, target: "Password" }
+  # AUTO
+  - title: "LOG-009 · Change language from login screen"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "English" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Select Language" }
+  # NEEDS-DATA
+  - title: "LOG-010 · Contact Support link (target pending capture)"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Contact Support" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Support" }
+  # MANUAL
+  - title: "LOG-011 · Google SSO (needs real Google account)"
+    module: "Login & Authentication"
+    login_state: { mode: fresh }
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "English" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Continue with Google" }
+      - { action: assert_visible, target: "Choose an account" }
+  # AUTO
+  - title: "LOG-012 · Logout returns to login"
+    module: "Login & Authentication"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Logout" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya Core" }
+  # AUTO
+  - title: "HOM-001 · Dashboard loads with Punch In/Out bar"
+    module: "Home & Navigation"
+    steps:
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Punch In" }
+  # AUTO
+  - title: "HOM-002 · Module grid visible on home"
+    module: "Home & Navigation"
+    steps:
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Attendance" }
+  # AUTO
+  - title: "HOM-003 · Second module tile visible"
+    module: "Home & Navigation"
+    steps:
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Retail Mitra" }
+  # AUTO
+  - title: "HOM-004 · Drawer shows profile + role"
+    module: "Home & Navigation"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: assert_visible, target: "GENERAL MANAGER" }
+  # AUTO
+  - title: "HOM-005 · Drawer nav sections (Personal/Work/Company)"
+    module: "Home & Navigation"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: assert_visible, target: "Logout" }
+  # AUTO
+  - title: "HOM-006 · Close drawer returns to home"
+    module: "Home & Navigation"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: back }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Punch In" }
+  # AUTO
+  - title: "HOM-007 · Scroll home to lower module tiles"
+    module: "Home & Navigation"
+    steps:
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Order Management" }
+  # AUTO
+  - title: "APR-001 · Open Pending Approvals from bell"
+    module: "Pending Approvals"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Pending Approvals" }
+  # AUTO
+  - title: "APR-002 · Empty approvals state"
+    module: "Pending Approvals"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Relax! Nothing pending on you" }
+  # AUTO
+  - title: "APR-003 · Switch to Leave approvals tab"
+    module: "Pending Approvals"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Leave" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Leave" }
+  # AUTO
+  - title: "APR-004 · Switch to Purchases approvals tab"
+    module: "Pending Approvals"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Purchases" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Purchases" }
+  # AUTO
+  - title: "APR-005 · Switch to Reg. approvals tab"
+    module: "Pending Approvals"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Reg." }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Reg" }
+  # NEEDS-DATA
+  - title: "APR-006 · Approve/reject a voucher (needs a pending item)"
+    module: "Pending Approvals"
+    steps:
+      - { action: tap, target: "Notification" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Voucher" }
+  # AUTO
+  - title: "ATT-001 · Open Attendance -> Day Start/End + map"
+    module: "Attendance"
+    steps:
+      - { action: tap, target: "Attendance" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Day Start" }
+  # AUTO
+  - title: "ATT-002 · Punch Out button shown when already punched in"
+    module: "Attendance"
+    steps:
+      - { action: tap, target: "Attendance" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "PUNCH OUT" }
+  # AUTO
+  - title: "ATT-003 · View monthly attendance calendar (legend)"
+    module: "Attendance"
+    steps:
+      - { action: tap, target: "Attendance" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "View" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Late Punch In" }
+  # AUTO
+  - title: "ATT-004 · Attendance status colour legend"
+    module: "Attendance"
+    steps:
+      - { action: tap, target: "Attendance" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "View" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Absent" }
+  # NEEDS-DATA
+  - title: "ATT-005 · Attendance month view (month name is date-dependent)"
+    module: "Attendance"
+    steps:
+      - { action: tap, target: "Attendance" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "View" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "July" }
+  # MANUAL
+  - title: "ATT-006 · Punch Out (GPS location + state change)"
+    module: "Attendance"
+    steps:
+      - { action: tap, target: "Attendance" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "PUNCH OUT" }
+      - { action: assert_visible, target: "Day End" }
+  # MANUAL
+  - title: "ATT-007 · Punch requires location/GPS permission"
+    module: "Attendance"
+    steps:
+      - { action: tap, target: "Attendance" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "PUNCH OUT" }
+  # AUTO
+  - title: "PRO-001 · Open Edit Profile"
+    module: "Profile"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Edit Profile" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Edit Profile" }
+  # AUTO
+  - title: "PRO-002 · Profile shows Employee Code"
+    module: "Profile"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Edit Profile" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Employee Code" }
+  # AUTO
+  - title: "PRO-003 · Profile fields render"
+    module: "Profile"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Edit Profile" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Father Name" }
+  # NEEDS-DATA
+  - title: "PRO-004 · Edit a field -> goes to Pending approval"
+    module: "Profile"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Edit Profile" }
+      - { action: wait, value: "10000" }
+      - { action: input, target: "Other Nos", value: "7011580000" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Pending" }
+  # MANUAL
+  - title: "PRO-005 · Change profile photo (camera/gallery)"
+    module: "Profile"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Edit Profile" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Edit Profile" }
+  # AUTO
+  - title: "PRO-006 · Read-only fields (DOB / DOJ / Gender)"
+    module: "Profile"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Edit Profile" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Date Of Birth" }
+  # MANUAL
+  - title: "SES-001 · OS notification permission prompt"
+    module: "Session & Permissions"
+    steps:
+      - { action: tap, target: "Attendance" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "send you notifications" }
+  # MANUAL
+  - title: "SES-002 · OS location permission for attendance"
+    module: "Session & Permissions"
+    steps:
+      - { action: tap, target: "Attendance" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "PUNCH OUT" }
+  # AUTO
+  - title: "SES-003 · Session persists across relaunch"
+    module: "Session & Permissions"
+    steps:
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Attendance" }
+  # AUTO
+  - title: "SES-004 · Logout clears session"
+    module: "Session & Permissions"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Logout" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Welcome to Shunya Core" }
+  # AUTO
+  - title: "LEA-001 · Open Leave -> Leave History"
+    module: "Leave"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Leave" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Leave History" }
+  # AUTO
+  - title: "LEA-002 · Leave history cards show status badge"
+    module: "Leave"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Leave" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Pending" }
+  # AUTO
+  - title: "LEA-003 · Holiday List tab"
+    module: "Leave"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Leave" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Holiday List" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Holiday List" }
+  # AUTO
+  - title: "LEA-004 · Open Leave Request form (+ FAB)"
+    module: "Leave"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Leave" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Leave Request" }
+  # AUTO
+  - title: "LEA-005 · Blank leave save -> Required per field"
+    module: "Leave"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Leave" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Required" }
+  # AUTO
+  - title: "LEA-006 · Leave type dropdown options + balances"
+    module: "Leave"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Leave" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Select Leave Type" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Casual Leave/Medical Leave" }
+  # AUTO
+  - title: "LEA-007 · Leave Request form fields (From/To/Type/Reason)"
+    module: "Leave"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Leave" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Reason" }
+  # NEEDS-DATA
+  - title: "LEA-008 · Submit a test leave -> Pending (creates a record)"
+    module: "Leave"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Leave" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: input, target: "From", value: "20/07/2026" }
+      - { action: input, target: "To", value: "20/07/2026" }
+      - { action: tap, target: "Select Leave Type" }
+      - { action: tap, target: "Privilege Leave" }
+      - { action: input, target: "Reason", value: "test" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Pending" }
+  # AUTO
+  - title: "OMG-001 · Open -> Assigned Deliveries"
+    module: "Order Management"
+    steps:
+      - { action: tap, target: "Order Management" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Assigned Deliveries" }
+  # AUTO
+  - title: "OMG-002 · Empty deliveries state"
+    module: "Order Management"
+    steps:
+      - { action: tap, target: "Order Management" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "No orders assigned for delivery!" }
+  # AUTO
+  - title: "OMG-003 · Switch to Pack tab"
+    module: "Order Management"
+    steps:
+      - { action: tap, target: "Order Management" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Pack" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Pack" }
+  # AUTO
+  - title: "OMG-004 · Switch to Dispatch tab"
+    module: "Order Management"
+    steps:
+      - { action: tap, target: "Order Management" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Dispatch" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Dispatch" }
+  # AUTO
+  - title: "OMG-005 · Dispatch List tab"
+    module: "Order Management"
+    steps:
+      - { action: tap, target: "Order Management" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Dispatch List" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Dispatch" }
+  # AUTO
+  - title: "OMG-006 · Return / Manifest / Pause actions visible"
+    module: "Order Management"
+    steps:
+      - { action: tap, target: "Order Management" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Manifest" }
+  # NEEDS-DATA
+  - title: "OMG-007 · Pack/dispatch a fresh order (needs an assigned order)"
+    module: "Order Management"
+    steps:
+      - { action: tap, target: "Order Management" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Fresh" }
+  # AUTO
+  - title: "RTM-001 · Open Retail Mitra hub"
+    module: "Retail Mitra"
+    steps:
+      - { action: tap, target: "Retail Mitra" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Sales Planner" }
+  # AUTO
+  - title: "RTM-002 · Distributor Operations section"
+    module: "Retail Mitra"
+    steps:
+      - { action: tap, target: "Retail Mitra" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Distributor Operations" }
+  # AUTO
+  - title: "RTM-003 · Hub tiles: Assign Suppliers / Pickups / Deliveries / My Orders"
+    module: "Retail Mitra"
+    steps:
+      - { action: tap, target: "Retail Mitra" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "My Orders" }
+  # NEEDS-DATA
+  - title: "RTM-004 · Open Sales Planner (deeper screen pending grounding)"
+    module: "Retail Mitra"
+    steps:
+      - { action: tap, target: "Retail Mitra" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Sales Planner" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Sales Planner" }
+  # NEEDS-DATA
+  - title: "RTM-005 · Open My Orders (deeper screen pending grounding)"
+    module: "Retail Mitra"
+    steps:
+      - { action: tap, target: "Retail Mitra" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "My Orders" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Orders" }
+  # NEEDS-DATA
+  - title: "RTM-006 · Open Assign Suppliers (deeper screen pending grounding)"
+    module: "Retail Mitra"
+    steps:
+      - { action: tap, target: "Retail Mitra" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Assign Suppliers" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Suppliers" }
+  # NEEDS-DATA
+  - title: "RTM-007 · Open Pickups (deeper screen pending grounding)"
+    module: "Retail Mitra"
+    steps:
+      - { action: tap, target: "Retail Mitra" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Pickups" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Pickups" }
+  # AUTO
+  - title: "CLM-001 · Open Claim Reimbursement list"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Claim Reimbursement" }
+  # NEEDS-DATA
+  - title: "CLM-002 · Claim cards show status badge (needs existing claims)"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Pending" }
+  # NEEDS-DATA
+  - title: "CLM-003 · 'Clarified By Employee' status (needs that claim)"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Clarified By Employee" }
+  # AUTO
+  - title: "CLM-004 · Open add-claim form (+ FAB)"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Expense Type" }
+  # AUTO
+  - title: "CLM-005 · Expense type options"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Select Expenses" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "OFFICE EXPENSE" }
+  # AUTO
+  - title: "CLM-006 · Blank claim save -> Required per field"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Select Expenses" }
+      - { action: tap, target: "OFFICE EXPENSE" }
+      - { action: wait, value: "3000" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Required" }
+  # AUTO
+  - title: "CLM-007 · Add-claim form fields render"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Select Expenses" }
+      - { action: tap, target: "OFFICE EXPENSE" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Bill Number" }
+  # NEEDS-DATA
+  - title: "CLM-008 · Submit a test claim (creates a financial record - do not auto-run)"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Select Expenses" }
+      - { action: tap, target: "OFFICE EXPENSE" }
+      - { action: input, target: "Bill Number", value: "TEST001" }
+      - { action: input, target: "Bill Amount", value: "1" }
+      - { action: input, target: "Biller Name", value: "test" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Pending" }
+  # NEEDS-DATA
+  - title: "CLM-009 · Delete a claim (needs existing claim)"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "delete" }
+      - { action: tap, target: "Yes" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Claim Reimbursement" }
+  # MANUAL
+  - title: "CLM-010 · Attach a bill file (file picker)"
+    module: "Claim Reimbursement"
+    steps:
+      - { action: tap, target: "Claim Reimbursement" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Attach File" }
+      - { action: assert_visible, target: "Expense Type" }
+  # AUTO
+  - title: "PUR-001 · Open Purchase Request"
+    module: "Purchase Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Purchase Request" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Purchase Request" }
+  # AUTO
+  - title: "PUR-002 · Empty state"
+    module: "Purchase Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Purchase Request" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "No Data Found" }
+  # AUTO
+  - title: "PUR-003 · Open Add Request form"
+    module: "Purchase Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Purchase Request" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Add Request" }
+  # AUTO
+  - title: "PUR-004 · Form fields (Vendor / Purchase Date / Payment Terms)"
+    module: "Purchase Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Purchase Request" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Vendor Name" }
+  # AUTO
+  - title: "PUR-005 · Blank save -> Required per field"
+    module: "Purchase Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Purchase Request" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Required" }
+  # NEEDS-DATA
+  - title: "PUR-006 · Submit a test purchase request (do not auto-run)"
+    module: "Purchase Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Purchase Request" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: input, target: "Search Vendor", value: "test" }
+      - { action: tap, target: "Save" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Purchase Request" }
+  # MANUAL
+  - title: "PUR-007 · Upload quotation (file picker)"
+    module: "Purchase Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Purchase Request" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Attach File" }
+      - { action: assert_visible, target: "Add Request" }
+  # NEEDS-DATA
+  - title: "PUR-008 · Add line-item details"
+    module: "Purchase Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Purchase Request" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Add Details" }
+      - { action: assert_visible, target: "Add Request" }
+  # AUTO
+  - title: "PAY-001 · Open Payment Request"
+    module: "Payment Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Payment Request" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Partial Payment Requests" }
+  # AUTO
+  - title: "PAY-002 · Empty state"
+    module: "Payment Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Payment Request" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "No pending partial payment requests" }
+  # AUTO
+  - title: "PAY-003 · Retry reloads the list"
+    module: "Payment Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Payment Request" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Retry" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Partial Payment Requests" }
+  # NEEDS-DATA
+  - title: "PAY-004 · Approve/reject a partial payment (needs a pending item)"
+    module: "Payment Request"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Payment Request" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Partial Payment Requests" }
+  # AUTO
+  - title: "TMT-001 · Open My Team -> Tracking Dashboard"
+    module: "Team Tracking"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Team" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Tracking Dashboard" }
+  # AUTO
+  - title: "TMT-002 · Live metric cards"
+    module: "Team Tracking"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Team" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Active Team Members" }
+  # AUTO
+  - title: "TMT-003 · On Field / Visits / Distance / Follow-ups metrics"
+    module: "Team Tracking"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Team" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "On Field Today" }
+  # AUTO
+  - title: "TMT-004 · Day/Week/Month period filter"
+    module: "Team Tracking"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Team" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Week" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Tracking Dashboard" }
+  # AUTO
+  - title: "TMT-005 · Sales Person filter dropdown"
+    module: "Team Tracking"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Team" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Sales Person" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Sales Person" }
+  # AUTO
+  - title: "TMT-006 · Team Tracking home tile -> same dashboard"
+    module: "Team Tracking"
+    steps:
+      - { action: tap, target: "Team Tracking" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Tracking Dashboard" }
+  # AUTO
+  - title: "PON-001 · Open Partner Onboarding -> search by mobile"
+    module: "Partner Onboarding"
+    steps:
+      - { action: tap, target: "Partner Onboarding" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Search Mobile" }
+  # AUTO
+  - title: "PON-002 · Search button present"
+    module: "Partner Onboarding"
+    steps:
+      - { action: tap, target: "Partner Onboarding" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Search" }
+  # NEEDS-DATA
+  - title: "PON-003 · Search a mobile -> result (onboard/existing; deeper grounding pending)"
+    module: "Partner Onboarding"
+    steps:
+      - { action: tap, target: "Partner Onboarding" }
+      - { action: wait, value: "10000" }
+      - { action: input, target: "Search Mobile", value: "9999999999" }
+      - { action: tap, target: "Search" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Partner" }
+  # NEEDS-DATA
+  - title: "PON-004 · Onboard a new test partner (form pending grounding)"
+    module: "Partner Onboarding"
+    steps:
+      - { action: tap, target: "Partner Onboarding" }
+      - { action: wait, value: "10000" }
+      - { action: input, target: "Search Mobile", value: "test" }
+      - { action: tap, target: "Search" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Partner" }
+  # AUTO
+  - title: "PRD-001 · Open Production OS -> Daily Productivity overview"
+    module: "Production OS"
+    steps:
+      - { action: tap, target: "Production OS" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Daily Productivity" }
+  # AUTO
+  - title: "PRD-002 · Urgent tasks banner"
+    module: "Production OS"
+    steps:
+      - { action: tap, target: "Production OS" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Urgent Tasks" }
+  # AUTO
+  - title: "PRD-003 · Daily productivity gauge (Total / Approved)"
+    module: "Production OS"
+    steps:
+      - { action: tap, target: "Production OS" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Total Tasks" }
+  # AUTO
+  - title: "PRD-004 · Task Details -> Today's Tasks list"
+    module: "Production OS"
+    steps:
+      - { action: tap, target: "Production OS" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Task Details" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Today's Tasks" }
+  # AUTO
+  - title: "PRD-005 · Remaining / Completed counters"
+    module: "Production OS"
+    steps:
+      - { action: tap, target: "Production OS" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Task Details" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Remaining Tasks" }
+  # AUTO
+  - title: "PRD-006 · Task status tabs (Pending / Working / Not Completed)"
+    module: "Production OS"
+    steps:
+      - { action: tap, target: "Production OS" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Task Details" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Working" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "Working" }
+  # AUTO
+  - title: "PRD-007 · Task cards show Start Task"
+    module: "Production OS"
+    steps:
+      - { action: tap, target: "Production OS" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Task Details" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Start Task" }
+  # NEEDS-DATA
+  - title: "PRD-008 · Start a task (changes task state - needs a pending task)"
+    module: "Production OS"
+    steps:
+      - { action: tap, target: "Production OS" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Task Details" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Start Task" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Working" }
+  # AUTO
+  - title: "SIT-001 · Open SiteSure checklist list"
+    module: "SiteSure"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "SiteSure" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Shunya Site Visit Check list" }
+  # NEEDS-DATA
+  - title: "SIT-002 · Checklist cards (partner + mobile + completion %)"
+    module: "SiteSure"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "SiteSure" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Mobile" }
+  # NEEDS-DATA
+  - title: "SIT-003 · Completion percentage per site (needs existing checklists)"
+    module: "SiteSure"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "SiteSure" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "100%" }
+  # AUTO
+  - title: "SIT-004 · Add a new site visit (+ FAB)"
+    module: "SiteSure"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "SiteSure" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "+" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Site" }
+  # NEEDS-DATA
+  - title: "SIT-005 · Open a site checklist detail (needs existing site)"
+    module: "SiteSure"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "SiteSure" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "test123" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Check" }
+  # AUTO
+  - title: "DQC-001 · Open Dispatch QC -> image capture + checks"
+    module: "Dispatch QC"
+    steps:
+      - { action: tap, target: "Dispatch QC" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "images selected" }
+  # AUTO
+  - title: "DQC-002 · Choose-from-gallery + guidance text"
+    module: "Dispatch QC"
+    steps:
+      - { action: tap, target: "Dispatch QC" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Choose from gallery" }
+  # AUTO
+  - title: "DQC-003 · Visible Infection Yes/No toggle"
+    module: "Dispatch QC"
+    steps:
+      - { action: tap, target: "Dispatch QC" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Visible Infection" }
+  # AUTO
+  - title: "DQC-004 · Any Discoloration Yes/No toggle"
+    module: "Dispatch QC"
+    steps:
+      - { action: tap, target: "Dispatch QC" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Any Discoloration" }
+  # AUTO
+  - title: "DQC-005 · Submit button present"
+    module: "Dispatch QC"
+    steps:
+      - { action: tap, target: "Dispatch QC" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "SUBMIT" }
+  # NEEDS-DATA
+  - title: "DQC-006 · Submit without images -> validation"
+    module: "Dispatch QC"
+    steps:
+      - { action: tap, target: "Dispatch QC" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "SUBMIT" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "image" }
+  # MANUAL
+  - title: "DQC-007 · Attach QC images from gallery (image picker)"
+    module: "Dispatch QC"
+    steps:
+      - { action: tap, target: "Dispatch QC" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Choose from gallery" }
+      - { action: assert_visible, target: "images selected" }
+  # AUTO
+  - title: "CRM-001 · Open PP CRM -> Shunya CRM team selection"
+    module: "PP CRM"
+    steps:
+      - { action: tap, target: "PP CRM" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Shunya CRM" }
+  # AUTO
+  - title: "CRM-002 · Team selection prompt"
+    module: "PP CRM"
+    steps:
+      - { action: tap, target: "PP CRM" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Select a team" }
+  # AUTO
+  - title: "CRM-003 · Team cards (Pre-Sales / Inside Sales / PP Team)"
+    module: "PP CRM"
+    steps:
+      - { action: tap, target: "PP CRM" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Pre-Sales" }
+  # NEEDS-DATA
+  - title: "CRM-004 · Active lead counts per team (data-dependent)"
+    module: "PP CRM"
+    steps:
+      - { action: tap, target: "PP CRM" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Active Leads" }
+  # NEEDS-DATA
+  - title: "CRM-005 · Open a team's lead pipeline (deeper, pending grounding)"
+    module: "PP CRM"
+    steps:
+      - { action: tap, target: "PP CRM" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Pre-Sales" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Leads" }
+  # AUTO
+  - title: "VID-001 · Open Vidhi -> Daily Productivity (shared with Production OS - possible dup route)"
+    module: "Vidhi"
+    steps:
+      - { action: tap, target: "Vidhi" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Daily Productivity" }
+  # AUTO
+  - title: "VID-002 · Urgent tasks banner"
+    module: "Vidhi"
+    steps:
+      - { action: tap, target: "Vidhi" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Urgent Tasks" }
+  # AUTO
+  - title: "VID-003 · Task Details -> Today's Tasks list"
+    module: "Vidhi"
+    steps:
+      - { action: tap, target: "Vidhi" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Task Details" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Today's Tasks" }
+  # AUTO
+  - title: "VID-004 · Remaining / Completed counters + Pending/Working/Not Completed tabs"
+    module: "Vidhi"
+    steps:
+      - { action: tap, target: "Vidhi" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Task Details" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Remaining Tasks" }
+  # AUTO
+  - title: "STR-001 · Open Sales Tracker -> Shunya Sales"
+    module: "Sales Tracker"
+    steps:
+      - { action: tap, target: "Sales Tracker" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Shunya Sales" }
+  # AUTO
+  - title: "STR-002 · Sales metrics (Today's Orders / Visits)"
+    module: "Sales Tracker"
+    steps:
+      - { action: tap, target: "Sales Tracker" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Today's Orders" }
+  # AUTO
+  - title: "STR-003 · NAF / Non-NAF targets + achievements"
+    module: "Sales Tracker"
+    steps:
+      - { action: tap, target: "Sales Tracker" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "NAF Monthly Target" }
+  # AUTO
+  - title: "STR-004 · Customer search field"
+    module: "Sales Tracker"
+    steps:
+      - { action: tap, target: "Sales Tracker" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Search customers" }
+  # AUTO
+  - title: "STR-005 · Quick actions (New Customer Order / Existing Visit)"
+    module: "Sales Tracker"
+    steps:
+      - { action: tap, target: "Sales Tracker" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "New Customer Order" }
+  # NEEDS-DATA
+  - title: "STR-006 · Start a new customer order (deeper, creates record)"
+    module: "Sales Tracker"
+    steps:
+      - { action: tap, target: "Sales Tracker" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "New Customer Order" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Customer" }
+  # NEEDS-DATA
+  - title: "STR-007 · Achievement values (data-dependent)"
+    module: "Sales Tracker"
+    steps:
+      - { action: tap, target: "Sales Tracker" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Non-NAF Achievement" }
+  # AUTO
+  - title: "SHL-001 · Open ShunyaShala -> Welcome / New Journey"
+    module: "ShunyaShala"
+    steps:
+      - { action: tap, target: "ShunyaShala" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Get Started" }
+  # AUTO
+  - title: "SHL-002 · Recommended / Featured Certification"
+    module: "ShunyaShala"
+    steps:
+      - { action: tap, target: "ShunyaShala" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Featured Certification" }
+  # AUTO
+  - title: "SHL-003 · Bottom nav: Categories tab"
+    module: "ShunyaShala"
+    steps:
+      - { action: tap, target: "ShunyaShala" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "CATEGORIES" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "CATEGORIES" }
+  # AUTO
+  - title: "SHL-004 · Bottom nav: Progress tab"
+    module: "ShunyaShala"
+    steps:
+      - { action: tap, target: "ShunyaShala" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "PROGRESS" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "PROGRESS" }
+  # AUTO
+  - title: "SHL-005 · Bottom nav: Profile tab"
+    module: "ShunyaShala"
+    steps:
+      - { action: tap, target: "ShunyaShala" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "PROFILE" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "PROFILE" }
+  # NEEDS-DATA
+  - title: "SHL-006 · Get Started -> course journey (deeper)"
+    module: "ShunyaShala"
+    steps:
+      - { action: tap, target: "ShunyaShala" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Get Started" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Category" }
+  # AUTO
+  - title: "DRI-001 · Open Shunya Drishti seed scanner"
+    module: "Shunya Drishti"
+    steps:
+      - { action: tap, target: "Shunya Drishti" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "identify the right seeds" }
+  # AUTO
+  - title: "DRI-002 · Capture / Choose an image"
+    module: "Shunya Drishti"
+    steps:
+      - { action: tap, target: "Shunya Drishti" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Choose an image" }
+  # AUTO
+  - title: "DRI-003 · Moisture content (%) input"
+    module: "Shunya Drishti"
+    steps:
+      - { action: tap, target: "Shunya Drishti" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Moisture content" }
+  # AUTO
+  - title: "DRI-004 · Visible Infection Yes/No"
+    module: "Shunya Drishti"
+    steps:
+      - { action: tap, target: "Shunya Drishti" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Visible Infection" }
+  # AUTO
+  - title: "DRI-005 · Any Discoloration Yes/No"
+    module: "Shunya Drishti"
+    steps:
+      - { action: tap, target: "Shunya Drishti" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Any Discoloration" }
+  # MANUAL
+  - title: "DRI-006 · Camera + microphone permission prompts"
+    module: "Shunya Drishti"
+    steps:
+      - { action: tap, target: "Shunya Drishti" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Capture" }
+  # MANUAL
+  - title: "DRI-007 · Capture a seed image (camera)"
+    module: "Shunya Drishti"
+    steps:
+      - { action: tap, target: "Shunya Drishti" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Capture" }
+      - { action: assert_visible, target: "SUBMIT" }
+  # NEEDS-DATA
+  - title: "DRI-008 · Submit a scan (needs image + creates record)"
+    module: "Shunya Drishti"
+    steps:
+      - { action: tap, target: "Shunya Drishti" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Choose an image" }
+      - { action: input, target: "Percentage", value: "10" }
+      - { action: tap, target: "SUBMIT" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "identify the right seeds" }
+  # AUTO
+  - title: "SUP-001 · Open Request Support -> My Tickets"
+    module: "Request Support"
+    steps:
+      - { action: tap, target: "Request Support" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "My Tickets" }
+  # AUTO
+  - title: "SUP-002 · My Tickets / My Assignments tabs"
+    module: "Request Support"
+    steps:
+      - { action: tap, target: "Request Support" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "My Assignments" }
+      - { action: wait, value: "3000" }
+      - { action: assert_visible, target: "My Assignments" }
+  # AUTO
+  - title: "SUP-003 · Search tickets"
+    module: "Request Support"
+    steps:
+      - { action: tap, target: "Request Support" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Search by ID or Title" }
+  # NEEDS-DATA
+  - title: "SUP-004 · Ticket cards show status + priority (needs tickets)"
+    module: "Request Support"
+    steps:
+      - { action: tap, target: "Request Support" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "FRESH" }
+  # AUTO
+  - title: "SUP-005 · Open Raise Ticket form"
+    module: "Request Support"
+    steps:
+      - { action: tap, target: "Request Support" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "New Ticket" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Raise Ticket" }
+  # AUTO
+  - title: "SUP-006 · Ticket categories (App Bug / Payment / IoT ...)"
+    module: "Request Support"
+    steps:
+      - { action: tap, target: "Request Support" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "New Ticket" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "App Bug" }
+  # NEEDS-DATA
+  - title: "SUP-007 · Submit a test ticket (creates a record - do not auto-run)"
+    module: "Request Support"
+    steps:
+      - { action: tap, target: "Request Support" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "New Ticket" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "App Bug" }
+      - { action: input, target: "Title", value: "test" }
+      - { action: tap, target: "Submit Ticket" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "My Tickets" }
+  # AUTO
+  - title: "SDB-001 · Open Sales Dashboard"
+    module: "Sales Dashboard"
+    steps:
+      - { action: tap, target: "Sales Dashboard" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Sales Dashboard" }
+  # AUTO
+  - title: "SDB-002 · NAF Sales target-vs-achievement card"
+    module: "Sales Dashboard"
+    steps:
+      - { action: tap, target: "Sales Dashboard" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Target vs Achievement - NAF Sales" }
+  # AUTO
+  - title: "SDB-003 · Non-NAF Sales target-vs-achievement card"
+    module: "Sales Dashboard"
+    steps:
+      - { action: tap, target: "Sales Dashboard" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Non-NAF Sales" }
+  # NEEDS-DATA
+  - title: "SDB-004 · Open a report detail (deeper)"
+    module: "Sales Dashboard"
+    steps:
+      - { action: tap, target: "Sales Dashboard" }
+      - { action: wait, value: "10000" }
+      - { action: tap, target: "Target vs Achievement - NAF Sales" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Target" }
+  # AUTO
+  - title: "OUT-001 · Open My Outstanding"
+    module: "My Outstanding"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Outstanding" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Total Outstanding" }
+  # NEEDS-DATA
+  - title: "OUT-002 · Total outstanding + transaction count (data-dependent)"
+    module: "My Outstanding"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Outstanding" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Transactions" }
+  # NEEDS-DATA
+  - title: "OUT-003 · Transaction cards (customer / amount / status / payment mode)"
+    module: "My Outstanding"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "My Outstanding" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Order Amount" }
+  # AUTO
+  - title: "POL-001 · Open Policies list"
+    module: "Policies"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Policies" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Leave Policy" }
+  # AUTO
+  - title: "POL-002 · Policy documents list"
+    module: "Policies"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Policies" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Tour & Travel Policy" }
+  # NEEDS-DATA
+  - title: "POL-003 · Open a policy document (deeper)"
+    module: "Policies"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Policies" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Leave Policy" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Policy" }
+  # AUTO
+  - title: "ORG-001 · Open Org Relationship"
+    module: "Org Relationship"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Org Relationship" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Org Relationship" }
+  # AUTO
+  - title: "ORG-002 · Shows L1 / L2 / HR Contact / Business Head"
+    module: "Org Relationship"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Org Relationship" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Business Head" }
+  # NEEDS-DATA
+  - title: "ORG-003 · HR Contact + Business Head values (account-specific)"
+    module: "Org Relationship"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Org Relationship" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "HR Contact" }
+  # AUTO
+  - title: "CST-001 · Open Customer Support -> AI Conversation"
+    module: "Customer Support"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Customer Support" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "AI Conversation" }
+  # AUTO
+  - title: "CST-002 · Voice prompt + Submit"
+    module: "Customer Support"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Customer Support" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Hold the button to start speaking" }
+  # MANUAL
+  - title: "CST-003 · Voice conversation (mic input)"
+    module: "Customer Support"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Customer Support" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Submit" }
+  # AUTO
+  - title: "OFF-001 · Open Offline Work"
+    module: "Offline Work"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Offline Work" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Offline Queue" }
+  # AUTO
+  - title: "OFF-002 · Sales Tracker offline card + Sync"
+    module: "Offline Work"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Offline Work" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Offline forms to sync" }
+  # AUTO
+  - title: "OFF-003 · Vidhi offline card + Sync"
+    module: "Offline Work"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Offline Work" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Pending tasks to sync" }
+  # NEEDS-DATA
+  - title: "OFF-004 · Sync offline data (needs pending items + network)"
+    module: "Offline Work"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Offline Work" }
+      - { action: wait, value: "6000" }
+      - { action: tap, target: "Sync" }
+      - { action: wait, value: "6000" }
+      - { action: assert_visible, target: "Offline Queue" }
+  # AUTO
+  - title: "PRO-007 · Reporting Person / HOD fields"
+    module: "Profile"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Edit Profile" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Reporting Person" }
+  # AUTO
+  - title: "PRO-008 · Statutory fields (PAN / Aadhar)"
+    module: "Profile"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Edit Profile" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Pan No" }
+  # AUTO
+  - title: "PRO-009 · Bank details (Transfer Type / Bank Name / IFSC)"
+    module: "Profile"
+    steps:
+      - { action: tap, target: "Menu" }
+      - { action: tap, target: "Edit Profile" }
+      - { action: wait, value: "10000" }
+      - { action: assert_visible, target: "Payment Transfer Type" }

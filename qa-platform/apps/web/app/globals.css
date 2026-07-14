@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Shunya brand tokens (calm sage light) ───────────────────────────────────
+   A dim, green-tinted canvas (easy on the eyes — no glaring white), soft
+   off-white surfaces, forest-charcoal ink, and green as the lead accent with
+   sky blue as the secondary. Semantic names so components never touch raw hex. */
+:root {
+  --paper: #e7eee8; /* dim sage canvas — the base, low luminance */
+  --paper-top: #eef3ec; /* subtle lift at the top of the page */
+  --surface: #f4f8f4; /* cards — soft, green-tinted off-white (not pure white) */
+  --surface-2: #e6efe7; /* insets, code blocks, subtle fills */
+  --border: #d5e0d6; /* hairline */
+  --border-strong: #c0d1c3;
+
+  --ink: #182a20; /* headings / primary text (forest charcoal) */
+  --text-2: #3c5245; /* body / secondary (green-slate) */
+  --muted: #5f7367; /* captions, meta */
+
+  --leaf: #38a340; /* brand green — the lead */
+  --leaf-600: #2c8a34; /* primary surfaces */
+  --leaf-700: #226e2a; /* hover / green text */
+  --leaf-tint: #e2f1e4;
+  --sky: #1592cf; /* secondary accent (blue) */
+  --sky-600: #0e77ac;
+  --sky-tint: #e2f1f9;
+
+  --danger: #cf3b40;
+  --danger-tint: #f7e5e5;
+  --warning: #b9760a;
+  --warning-tint: #f4ecd8;
+
+  --primary: var(--leaf); /* green leads */
+  --ring: #2c8a34;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: radial-gradient(140% 70% at 50% -20%, var(--paper-top) 0%, var(--paper) 55%) fixed;
+  color: var(--text-2);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5 {
+  color: var(--ink);
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+/* tabular mono figures for data (ids, counts, durations) */
+.font-data {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* focus visibility — never removed, always brand-tinted */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* the signature: a thin blue→green rail + gradient text for brand moments */
+.brand-rail {
+  background: linear-gradient(180deg, var(--sky), var(--leaf));
+}
+.brand-text {
+  background: linear-gradient(100deg, var(--sky) 10%, var(--leaf) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* refined, quiet scrollbars (green-grey) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c3d1c5;
+  border-radius: 999px;
+  border: 3px solid var(--paper);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #aec0b1;
+}
+
+::selection {
+  background: var(--leaf-tint);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

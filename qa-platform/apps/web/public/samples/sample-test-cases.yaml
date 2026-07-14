@@ -1,0 +1,55 @@
+# ============================================================================
+# QA Automation Engine — Test Case Template (YAML)
+# ----------------------------------------------------------------------------
+# HOW TO USE THIS FILE
+#   1. Each item under "test_cases" is ONE test case.
+#   2. "steps" are plain English — the engine turns them into taps / typing /
+#      on-screen checks automatically.
+#   3. >> IMPORTANT << Make the button, field and screen names below match the
+#      EXACT text your app shows on screen. Replace the examples with your own.
+#   4. "priority" can be a word (Critical / High / Medium / Low) or a number 1-4.
+#   5. "module" just groups related tests together in the results.
+# ============================================================================
+
+app:
+  # Optional. If your tests need to log in, put a test account here and the
+  # engine fills it in automatically wherever a step says "enter mobile"/"enter otp".
+  test_credentials:
+    mobile: "9999999999"
+    otp: "123456"
+
+test_cases:
+  - title: App launches to the home screen
+    module: Smoke
+    priority: High
+    steps:
+      - Open the app
+      - See Home screen
+
+  - title: Log in with a mobile number and OTP
+    module: Login
+    priority: Critical
+    steps:
+      - Open the app
+      - Tap Login
+      - Enter mobile number
+      - Tap Send OTP
+      - Enter OTP
+      - Tap Verify
+      - See Home screen
+
+  - title: Search for a product
+    module: Shopping
+    priority: Medium
+    steps:
+      - Tap Search
+      - Enter search term
+      - See search results
+
+  - title: Add a product to the cart
+    module: Shopping
+    priority: High
+    steps:
+      - Tap first product
+      - Tap Add to Cart
+      - See item added to cart
